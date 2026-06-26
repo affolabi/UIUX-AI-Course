@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Next Cohort — AI For UI/UX Designers</title>
+<meta name="description" content="Join the AI For UI/UX Designers crash course. Learn wireframing, Midjourney, and Figma automation in 3 hours.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f7;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --subtle: #d2d2d7;
+    --accent: #e8251a;
+    --radius: 18px;
+  }
+
+  body.dark-theme {
+    /* Apple Human Interface Guideline dark palette */
+    --bg:     #000000;   /* System background — pure black like iPhone OLED */
+    --bg2:    #1c1c1e;   /* Secondary fill — elevated surface */
+    --bg3:    #2c2c2e;   /* Tertiary fill — grouped content */
+    --ink:    #f5f5f7;   /* Label primary */
+    --muted:  #8e8e93;   /* Label secondary */
+    --subtle: #38383a;   /* Separator */
+    --accent: #ff453a;   /* System red (dark) */
+  }
+
+  /* Apple-style layered surface overrides for dark mode */
+  body.dark-theme .navbar          { background: rgba(28,28,30,0.88); border-color: #38383a; }
+  body.dark-theme .status-card,
+  body.dark-theme .form-card,
+  body.dark-theme .student-card    { background: #1c1c1e; border-color: #38383a; }
+  body.dark-theme .perk            { border-color: #38383a; }
+  body.dark-theme .status-row      { border-color: #38383a; }
+  body.dark-theme .f-input         { background: #2c2c2e; border-color: #48484a; color: #f5f5f7; }
+  body.dark-theme .f-input::placeholder { color: #636366; }
+  body.dark-theme .receipt         { background: rgba(255,255,255,0.04); border-color: #48484a; }
+  body.dark-theme .r-row           { border-color: #48484a; }
+  body.dark-theme .pay-method-btn  { background: #2c2c2e; border-color: #48484a; color: #f5f5f7; }
+  body.dark-theme .pay-method-btn:hover { border-color: #636366; }
+  body.dark-theme .pay-method-btn.active { background: #3a1c1a; border-color: var(--accent); }
+  body.dark-theme .pay-method-icon { background: #3a3a3c; }
+  body.dark-theme .site-footer     { border-color: #38383a; }
+  body.dark-theme .c-btn           { background: #2c2c2e; border-color: #48484a; }
+  body.dark-theme .c-btn:hover     { background: #3a3a3c; border-color: #636366; }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    font-family: "Poppins", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.3s, color 0.3s;
+    overflow-x: hidden;
+  }
+
+  /* ─── ENTRANCE ANIMATION ─── */
+  .reveal { opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .d1 { animation-delay: 0.1s; }
+  .d2 { animation-delay: 0.2s; }
+  .d3 { animation-delay: 0.3s; }
+  .d4 { animation-delay: 0.4s; }
+  .d5 { animation-delay: 0.5s; }
+  .d6 { animation-delay: 0.6s; }
+
+
+  /* ─── SCROLL REVEAL ─── */
+  .sr {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+  }
+  .sr.vis { opacity: 1; transform: translateY(0); }
+
+  /* Student cards pan left/right alternately */
+  .student-card {
+    flex: 0 0 340px;
+    background: var(--bg2);
+    border: 1px solid var(--subtle);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-snap-align: start;
+    opacity: 0;
+    transition:
+      opacity .8s cubic-bezier(.22,1,.36,1),
+      transform .8s cubic-bezier(.22,1,.36,1),
+      box-shadow 0.35s ease,
+      border-color 0.25s ease;
+    cursor: pointer;
+  }
+  .student-card:nth-child(odd)  { transform: translateX(-60px); }
+  .student-card:nth-child(even) { transform: translateX(60px); }
+  .student-card.vis { opacity: 1; transform: translateX(0) !important; }
+  .student-card.vis:hover {
+    transform: translateY(-6px) translateX(0) !important;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.10);
+    border-color: var(--muted);
+  }
+  body.dark-theme .student-card.vis:hover {
+    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    border-color: rgba(255,255,255,0.22);
+  }
+  @media (max-width: 600px) {
+    .student-card { flex: 0 0 82vw; padding: 18px; }
+  }
+
+  /* ─── NAVBAR ─── */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--subtle);
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  body.dark-theme .navbar {
+    background: rgba(13,13,13,0.82);
+  }
+  .nav-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 28px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-icon svg { width: 16px; height: 16px; fill: #fff; }
+  .brand-name {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -.02em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  @media (max-width: 700px) { .nav-links { display: none; } }
+  .nav-links a {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.18s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .theme-btn {
+    background: var(--bg2);
+    border: 1px solid var(--subtle);
+    border-radius: 100px;
+    padding: 7px 14px;
+    font-family: "Poppins", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .theme-btn:hover { border-color: var(--muted); }
+
+  .nav-cta {
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    border-radius: 100px;
+    padding: 9px 18px;
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.18s;
+    white-space: nowrap;
+  }
+  .nav-cta:hover { opacity: 0.78; }
+
+  /* ─── PAGE WRAPPER ─── */
+  .page {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 56px 28px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  /* ─── HERO ─── */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 36px;
+    align-items: center;
+  }
+  @media (min-width: 860px) {
+    .hero-grid { grid-template-columns: 1.15fr 1fr; gap: 56px; }
+  }
+
+  .cohort-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .cohort-badge.open { background: #1a8a4f; color: #fff; }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: .05em;
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    font-size: clamp(36px, 5.5vw, 56px);
+    font-weight: 900;
+    line-height: 1.07;
+    letter-spacing: -.03em;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+  .hero-title .red { color: var(--accent); }
+  .hero-sub {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.65;
+    max-width: 420px;
+    margin-bottom: 28px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 100px;
+    padding: 14px 24px;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.18s, transform 0.15s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { background: #c92016; box-shadow: 0 8px 24px rgba(232,37,26,0.32); transform: translateY(-1px); }
+  .btn-primary svg { width: 16px; height: 16px; fill: #fff; }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--subtle);
+    border-radius: 100px;
+    padding: 13px 22px;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.18s, color 0.18s;
+  }
+  .btn-ghost:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* Hero video */
+  .hero-flyer {
+    border-radius: calc(var(--radius) + 8px);
+    overflow: hidden;
+    position: relative;
+    /* Glassmorphic border stroke: dual-layer border + blur background */
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 
+      inset 0 1px 0 rgba(255, 255, 255, 0.6), /* top light reflection stroke */
+      0 20px 48px rgba(0, 0, 0, 0.06);
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  }
+  .hero-flyer:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 24px 64px rgba(0, 0, 0, 0.12);
+  }
+
+  body.dark-theme .hero-flyer {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 
+      inset 0 1px 0 rgba(255, 255, 255, 0.15), /* dark mode top reflection stroke */
+      0 0 0 1px rgba(255, 255, 255, 0.02),
+      0 24px 64px rgba(0, 0, 0, 0.45);
+  }
+  body.dark-theme .hero-flyer:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 0 0 1px rgba(255, 255, 255, 0.04),
+      0 32px 80px rgba(0, 0, 0, 0.55);
+  }
+  .hero-flyer video { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; }
+  .flyer-badge {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 100px;
+  }
+  .flyer-stat-row {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    display: flex;
+    gap: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 12px 18px;
+  }
+  .flyer-stat {
+    flex: 1;
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.15);
+  }
+  .flyer-stat:last-child { border-right: none; }
+  .flyer-stat-num { font-size: 15px; font-weight: 900; color: #fff; letter-spacing: -.02em; }
+  .flyer-stat-label { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: .08em; margin-top: 1px; }
+
+  /* ─── SHOWCASE SECTION ─── */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 20px;
+  }
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .section-title {
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 900;
+    letter-spacing: -.02em;
+    color: var(--ink);
+  }
+
+  .carousel-btns {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .c-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg2);
+    border: 1px solid var(--subtle);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, transform 0.1s;
+  }
+  .c-btn:hover { background: var(--bg); border-color: var(--ink); }
+  .c-btn:active { transform: scale(0.9); }
+  .c-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+  .showcase-deck {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 18px;
+    padding: 8px 2px 18px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .showcase-deck::-webkit-scrollbar { display: none; }
+
+  .student-hdr { display: flex; align-items: center; gap: 12px; }
+  .student-avatar {
+    width: 42px;
+    height: 42px;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .student-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .student-badge-tag { font-size: 9.5px; font-weight: 600; color: var(--accent); margin-top: 2px; line-height: 1.3; }
+  .student-review {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .student-video {
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--subtle);
+    display: block;
+    filter: grayscale(0.15);
+    opacity: 0.9;
+    transition: filter 0.4s, opacity 0.4s;
+  }
+  .student-card.vis:hover .student-video { filter: grayscale(0); opacity: 1; }
+
+  /* ─── ENROLL + SYLLABUS SECTION ─── */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (min-width: 860px) {
+    .bottom-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
+  }
+
+  /* Status card */
+  .status-card {
+    background: var(--bg2);
+    border: 1px solid var(--subtle);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--subtle);
+  }
+  .status-row:first-child { padding-top: 0; }
+  .status-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .s-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .s-value { font-size: 13px; color: var(--ink); font-weight: 700; }
+  .s-value.red { color: var(--accent); }
+
+  /* Perks */
+  .perk-list { display: flex; flex-direction: column; gap: 0; }
+  .perk {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--subtle);
+  }
+  .perk:first-child { padding-top: 0; }
+  .perk:last-child { border-bottom: none; padding-bottom: 0; }
+  .perk-icon {
+    width: 34px;
+    height: 34px;
+    background: var(--ink);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background-color 0.3s;
+  }
+  .perk-icon svg { width: 16px; height: 16px; fill: var(--bg); transition: fill 0.3s; }
+  .perk-text { font-size: 13px; color: var(--ink); line-height: 1.55; padding-top: 7px; }
+  .perk-text strong { font-weight: 700; }
+
+  /* Form */
+  .form-card {
+    background: var(--bg2);
+    border: 1px solid var(--subtle);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: background-color 0.3s, border-color 0.3s;
+  }
+  .form-header { padding: 22px 22px 0; }
+  .form-title { font-size: 20px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; margin-bottom: 5px; }
+  .form-sub { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 18px; }
+  .form-body { padding: 0 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+
+  .f-label { font-size: 9.5px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
+  .f-input {
+    width: 100%;
+    padding: 13px 15px;
+    background: var(--bg);
+    border: 1px solid var(--subtle);
+    border-radius: 12px;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s, background-color .2s;
+  }
+  .f-input::placeholder { color: var(--muted); opacity: 0.6; }
+  .f-input:focus { border-color: var(--accent); }
+
+  /* Receipt */
+  .receipt {
+    background: rgba(120,120,128,0.05);
+    border: 1px dashed var(--subtle);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .r-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .r-row strong { color: var(--ink); }
+  .r-row.total {
+    border-top: 1px solid var(--subtle);
+    padding-top: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .r-row.total .price-tag { color: var(--accent); }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: .01em;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 2px;
+  }
+  .submit-btn:hover { background: #c92016; box-shadow: 0 8px 24px rgba(232,37,26,0.3); transform: translateY(-1px); }
+  .submit-btn:active { transform: scale(.97); }
+  .submit-btn svg { width: 17px; height: 17px; fill: #fff; }
+
+  /* ─── PAYMENT METHOD PICKER ─── */
+  .pay-method-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: block;
+  }
+  .pay-method-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .pay-method-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 8px;
+    background: var(--bg);
+    border: 1.5px solid var(--subtle);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, transform .12s;
+    position: relative;
+  }
+  .pay-method-btn:hover {
+    border-color: var(--muted);
+  }
+  .pay-method-btn.active {
+    border-color: var(--accent);
+    background: rgba(232,37,26,0.05);
+  }
+  .pay-method-btn.active::after {
+    content: '✓';
+    position: absolute;
+    top: 7px; right: 9px;
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .pay-method-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: background .2s;
+  }
+  .pay-method-name {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .pay-method-tag {
+    font-size: 8.5px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .form-note { font-size: 10.5px; color: var(--muted); opacity: 0.75; text-align: center; line-height: 1.6; }
+
+  /* Success card */
+  .success-inner { text-align: center; padding: 38px 22px; }
+  .success-circle { width: 62px; height: 62px; background: #3bb75e; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; }
+  .success-circle svg { width: 30px; height: 30px; fill: #fff; }
+  .success-title { font-size: 22px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; margin-bottom: 10px; }
+  .success-sub { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 22px; }
+
+  /* ─── FOOTER ─── */
+  .site-footer {
+    text-align: center;
+    padding: 32px 0 0;
+    border-top: 1px solid var(--subtle);
+  }
+  .site-footer p { font-size: 11px; color: var(--muted); line-height: 1.9; }
+  .site-footer strong { color: var(--ink); font-weight: 700; }
+
+  /* ─── PAYSTACK MODAL ─── */
+  .paystack-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 20px;
+  }
+  .paystack-box {
+    width: 100%;
+    max-width: 375px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.28);
+    animation: popIn .3s cubic-bezier(.34,1.56,.64,1);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #333;
+  }
+  @keyframes popIn { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .ps-header { background: #011b33; padding: 22px; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+  .ps-logo { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 15px; color: #3bb75e; }
+  .ps-logo svg { width: 18px; height: 18px; fill: #3bb75e; }
+  .ps-amount { font-size: 19px; font-weight: 700; }
+  .ps-body { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .ps-info { font-size: 12.5px; color: #666; border-bottom: 1px solid #eee; padding-bottom: 11px; line-height: 1.55; }
+  .ps-info strong { color: #111; }
+  .ps-sim-title { font-size: 12px; font-weight: 700; color: #999; text-align: center; text-transform: uppercase; letter-spacing: .08em; }
+  .ps-btn { border: none; border-radius: 10px; padding: 13px; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .18s, transform .1s; }
+  .ps-btn:active { transform: scale(0.97); }
+  .ps-success { background: #3bb75e; color: #fff; }
+  .ps-success:hover { background: #2ea24f; }
+  .ps-fail { background: #e8251a; color: #fff; }
+  .ps-fail:hover { background: #c92016; }
+  .ps-cancel { text-align: center; font-size: 12.5px; color: #999; cursor: pointer; font-weight: 600; }
+  .ps-cancel:hover { color: #333; }
+  .ps-footer { background: #fafafa; border-top: 1px solid #f0f0f0; padding: 12px; text-align: center; font-size: 10px; color: #aaa; display: flex; justify-content: center; align-items: center; gap: 5px; }
+  .ps-footer svg { width: 11px; height: 11px; fill: #aaa; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 12px 26px;
+    border-radius: 100px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    z-index: 100001;
+    transition: transform 0.3s cubic-bezier(0.175,0.885,0.32,1.275), background-color 0.3s, color 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    border: 1px solid var(--subtle);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ─── NAVBAR ─── -->
+<header class="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+      </div>
+      <span class="brand-name">AI For UI/UX</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#showcase">Showcase</a></li>
+      <li><a href="#syllabus">Syllabus</a></li>
+      <li><a href="#enroll">Enroll</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">🌙 Dark</button>
+      <a class="nav-cta" href="#enroll" id="navCta">Join Waitlist</a>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ─── HERO ─── -->
+  <section class="hero-grid">
+    <div>
+      <div class="cohort-badge reveal d1" id="cohortBadge">
+        <span class="badge-dot"></span>
+        Cohort 1 — Enrollment Closed
+      </div>
+      <div class="hero-eyebrow reveal d2">3-Hour AI Crash Course · by @0xvittorio</div>
+      <h1 class="hero-title reveal d3" id="heroTitle">The Next<br><span class="red">Cohort</span><br>Is Coming.</h1>
+      <p class="hero-sub reveal d4" id="heroSub">Cohort 1 is officially full and already in session. Join the waitlist to be first to know when applications reopen.</p>
+      <div class="hero-actions reveal d5">
+        <a class="btn-primary" href="#enroll" id="heroCta">
+          <span id="heroCtaLabel">Join Waitlist</span>
+          <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21 12l-8.15-8.15-1.42 1.42 5.43 5.43H5v2z"/></svg>
+        </a>
+        <a class="btn-ghost" href="#showcase">See Student Work</a>
+      </div>
+    </div>
+
+    <div class="reveal d6">
+      <div class="hero-flyer">
+        <video src="Screen Recording 2026-05-31 at 08.39.15.mov" autoplay loop muted playsinline></video>
+        <div class="flyer-badge">Cohort 2</div>
+        <div class="flyer-stat-row">
+          <div class="flyer-stat">
+            <div class="flyer-stat-num">3hrs</div>
+            <div class="flyer-stat-label">Duration</div>
+          </div>
+          <div class="flyer-stat">
+            <div class="flyer-stat-num">5</div>
+            <div class="flyer-stat-label">Lessons</div>
+          </div>
+          <div class="flyer-stat">
+            <div class="flyer-stat-num">₦30k</div>
+            <div class="flyer-stat-label">Price</div>
+          </div>
+          <div class="flyer-stat">
+            <div class="flyer-stat-num">∞</div>
+            <div class="flyer-stat-label">Access</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── STUDENT SHOWCASE ─── -->
+  <section id="showcase">
+    <div class="section-header sr">
+      <div>
+        <div class="section-label">Real Student Submissions</div>
+        <h2 class="section-title">Project Showcase</h2>
+      </div>
+      <div class="carousel-btns">
+        <button class="c-btn" onclick="scrollCarousel(-1)" title="Previous">
+          <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+        </button>
+        <button class="c-btn" onclick="scrollCarousel(1)" title="Next">
+          <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="showcase-deck" id="showcaseDeck">
+
+      <!-- Card 1 -->
+      <div class="student-card">
+        <div class="student-hdr">
+          <div class="student-avatar">JC</div>
+          <div>
+            <div class="student-name">Jane Cooper</div>
+            <div class="student-badge-tag">Lesson 1 · Dashboard Wireframe</div>
+          </div>
+        </div>
+        <div class="student-review">"This introduction completely shifts my perspective on AI tools. I outlined the full user dashboard in minutes. Super clear structure!"</div>
+        <video class="student-video" src="Screen Recording 2026-06-01 at 08.11.26.mov" autoplay loop muted playsinline></video>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="student-card">
+        <div class="student-hdr">
+          <div class="student-avatar">EH</div>
+          <div>
+            <div class="student-name">Esther Howard</div>
+            <div class="student-badge-tag">Lesson 2 · Landing Page Asset Grid</div>
+          </div>
+        </div>
+        <div class="student-review">"The structural prompts worked perfectly. I generated custom image references in Midjourney and synced them directly into my design grid."</div>
+        <video class="student-video" src="Screen Recording 2026-06-06 at 08.06.47.mov" autoplay loop muted playsinline></video>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="student-card">
+        <div class="student-hdr">
+          <div class="student-avatar">RR</div>
+          <div>
+            <div class="student-name">Ronald Richards</div>
+            <div class="student-badge-tag">Lesson 3 · Live React Prototype</div>
+          </div>
+        </div>
+        <div class="student-review">"Exporting code with V0.dev and Tailwind CSS is a complete game changer. It feels like magic to see it run live!"</div>
+        <video class="student-video" src="Screen Recording 2026-05-31 at 08.39.15.mov" autoplay loop muted playsinline></video>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="student-card">
+        <div class="student-hdr">
+          <div class="student-avatar">SN</div>
+          <div>
+            <div class="student-name">Savannah Nguyen</div>
+            <div class="student-badge-tag">Lesson 4 · Interactive Figma Layout</div>
+          </div>
+        </div>
+        <div class="student-review">"The Figma sync plugin keeps all text blocks fully editable and saves hours of manual vector reconstruction. Absolute life saver."</div>
+        <video class="student-video" src="Screen Recording 2026-06-01 at 08.11.26.mov" autoplay loop muted playsinline></video>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="student-card">
+        <div class="student-hdr">
+          <div class="student-avatar">KW</div>
+          <div>
+            <div class="student-name">Kristin Watson</div>
+            <div class="student-badge-tag">Lesson 5 · Design System Tokens</div>
+          </div>
+        </div>
+        <div class="student-review">"Synthesizing spacing tokens using Claude has completely streamlined our team workflow. The responsive alignment feels so solid."</div>
+        <video class="student-video" src="Screen Recording 2026-06-06 at 08.06.47.mov" autoplay loop muted playsinline></video>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── SYLLABUS + ENROLLMENT ─── -->
+  <section class="bottom-grid" id="enroll">
+
+    <!-- Left: Status + Syllabus -->
+    <div style="display:flex;flex-direction:column;gap:24px;" id="syllabus">
+      <div>
+        <div class="section-label sr" style="margin-bottom:4px">Course Details</div>
+        <h2 class="section-title sr" style="margin-bottom:18px">What You'll Get</h2>
+      </div>
+
+      <div class="status-card sr">
+        <div class="status-row">
+          <span class="s-label">Cohort 1 Status</span>
+          <span class="s-value red">Closed · In Session</span>
+        </div>
+        <div class="status-row">
+          <span class="s-label">Cohort 2 Status</span>
+          <span class="s-value" id="statusCohort2">Opening Soon</span>
+        </div>
+        <div class="status-row">
+          <span class="s-label" id="statusPriceLabel">Price (Cohort 1)</span>
+          <span class="s-value" id="statusPriceVal">₦30,000</span>
+        </div>
+      </div>
+
+      <div class="perk-list sr">
+        <div class="perk">
+          <div class="perk-icon"><svg viewBox="0 0 24 24"><path d="M4 2h16c1.1 0 2 .9 2 2v16c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2zM4 9h16V4H4v5zm0 11h7v-9H4v9zm9 0h7v-9h-7v9z"/></svg></div>
+          <div class="perk-text"><strong>Wireframing &amp; LLM Layouts:</strong> Write structure-focused prompts to generate user flow wireframes and SVG mockups using Claude and ChatGPT.</div>
+        </div>
+        <div class="perk">
+          <div class="perk-icon"><svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg></div>
+          <div class="perk-text"><strong>Midjourney Visual Styling:</strong> Master hi-fi asset generation with precise style parameters — glassmorphism, bento layouts, and AI background removal.</div>
+        </div>
+        <div class="perk">
+          <div class="perk-icon"><svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg></div>
+          <div class="perk-text"><strong>Figma &amp; Design Token Sync:</strong> Sync AI code components directly with Figma Auto Layout and build automated JSON design token systems.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Waitlist / Checkout / Success -->
+    <div style="display:flex;flex-direction:column;gap:0;">
+
+      <!-- WAITLIST -->
+      <div class="form-card sr" id="waitlistCard">
+        <div class="form-header">
+          <div class="form-title">Join the Waitlist</div>
+          <div class="form-sub">We'll notify you as soon as Cohort 2 opens.</div>
+        </div>
+        <form class="form-body" id="waitlistForm" onsubmit="handleWaitlist(event)">
+          <div>
+            <label class="f-label">Your Name</label>
+            <input class="f-input" type="text" id="waitlistName" placeholder="Enter your full name" required />
+          </div>
+          <div>
+            <label class="f-label">Email Address</label>
+            <input class="f-input" type="email" id="waitlistEmail" placeholder="Enter your email address" required />
+          </div>
+          <button class="submit-btn" type="submit">
+            <span>Join Cohort 2 Waitlist</span>
+            <svg viewBox="0 0 24 24"><path d="M5 13h11.86l-5.43 5.43 1.42 1.42L21 12l-8.15-8.15-1.42 1.42 5.43 5.43H5v2z"/></svg>
+          </button>
+          <p class="form-note">By submitting, you agree to receive email updates about future cohorts.</p>
+        </form>
+      </div>
+
+      <!-- CHECKOUT -->
+      <div class="form-card sr" id="checkoutCard" style="display:none;">
+        <div class="form-header">
+          <div class="form-title">Secure Checkout</div>
+          <div class="form-sub">Fill in your details and choose a payment method to lock your Cohort 2 seat.</div>
+        </div>
+        <form class="form-body" id="checkoutForm" onsubmit="handleCheckout(event)">
+          <div>
+            <label class="f-label">Full Name</label>
+            <input class="f-input" type="text" id="checkoutName" placeholder="e.g. Oladeji Afolabi" required />
+          </div>
+          <div>
+            <label class="f-label">Email Address</label>
+            <input class="f-input" type="email" id="checkoutEmail" placeholder="e.g. name@example.com" required />
+          </div>
+
+          <!-- Payment Method Picker -->
+          <div>
+            <span class="pay-method-label">Payment Method</span>
+            <div class="pay-method-grid">
+              <button type="button" class="pay-method-btn active" data-method="card" onclick="selectMethod(this)">
+                <div class="pay-method-icon">💳</div>
+                <div class="pay-method-name">Debit Card</div>
+                <div class="pay-method-tag">Visa · Verve</div>
+              </button>
+              <button type="button" class="pay-method-btn" data-method="transfer" onclick="selectMethod(this)">
+                <div class="pay-method-icon">🏦</div>
+                <div class="pay-method-name">Bank Transfer</div>
+                <div class="pay-method-tag">Instant · Free</div>
+              </button>
+              <button type="button" class="pay-method-btn" data-method="ussd" onclick="selectMethod(this)">
+                <div class="pay-method-icon">📱</div>
+                <div class="pay-method-name">USSD</div>
+                <div class="pay-method-tag">*737# · *901#</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Method-specific hint -->
+          <div id="methodHint" style="font-size:11.5px;color:var(--muted);background:rgba(120,120,128,0.07);border-radius:10px;padding:11px 14px;line-height:1.55;">
+            💳 Enter your card details securely on the next screen. Visa, Mastercard &amp; Verve accepted.
+          </div>
+
+          <!-- Receipt -->
+          <div class="receipt">
+            <div class="r-row"><span>Course Access (Cohort 2)</span><strong>₦30,000.00</strong></div>
+            <div class="r-row" id="feeRow"><span>Paystack Transaction Fee</span><strong>₦556.85</strong></div>
+            <div class="r-row total"><span>Total Payment</span><span class="price-tag" id="totalLabel">₦30,556.85</span></div>
+          </div>
+
+          <button class="submit-btn" type="submit" id="payBtn">
+            <span id="payBtnLabel">Pay ₦30,556.85 via Card</span>
+            <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          </button>
+          <p class="form-note">🔒 Secured by Paystack · SSL encrypted · Instant portal access</p>
+        </form>
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="form-card sr" id="successCard" style="display:none;">
+        <div class="success-inner">
+          <div class="success-circle">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+          </div>
+          <div class="success-title">Payment Successful!</div>
+          <p class="success-sub">
+            Welcome to Cohort 2! You're now registered.<br>
+            Your access password is: <strong style="color:var(--accent);font-size:15px;">vittorio2024</strong>
+          </p>
+          <button class="submit-btn" onclick="redirectToPortal()" style="background:#3bb75e;box-shadow:none;">
+            <span>Enter Course Portal</span>
+            <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- TRANSFER DETAILS -->
+      <div class="form-card sr" id="transferCard" style="display:none;">
+        <div class="success-inner" style="gap:16px;">
+          <div class="success-circle" style="background:rgba(26,138,79,0.1);color:#1a8a4f;display:flex;align-items:center;justify-content:center;font-size:24px;">
+            🏦
+          </div>
+          <div class="success-title">Bank Transfer Details</div>
+          <p class="success-sub" style="font-size:12.5px;color:var(--muted);line-height:1.5;">
+            To complete your registration, please transfer exactly <strong>₦30,000</strong> to the bank account below.
+          </p>
+          
+          <div style="background:rgba(120,120,128,0.08);border-radius:12px;padding:16px;width:100%;text-align:left;display:flex;flex-direction:column;gap:12px;border:1px solid var(--subtle);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Bank Name</span>
+              <strong id="transBank" style="font-size:13px;color:var(--ink);">OPay</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(120,120,128,0.15);padding-top:10px;">
+              <span style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Account Name</span>
+              <strong id="transAccName" style="font-size:13px;color:var(--ink);">-</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(120,120,128,0.15);padding-top:10px;">
+              <span style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Account Number</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <strong id="transAccNum" style="font-size:15px;color:var(--ink);letter-spacing:0.02em;">-</strong>
+                <button type="button" onclick="copyAccNumber()" style="background:rgba(120,120,128,0.15);border:none;border-radius:6px;padding:4px 8px;font-size:10px;font-weight:700;color:var(--ink);cursor:pointer;transition:all 0.15s;">Copy</button>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(120,120,128,0.15);padding-top:10px;">
+              <span style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Amount Due</span>
+              <strong style="font-size:14px;color:var(--accent);">₦30,000.00</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(120,120,128,0.15);padding-top:10px;">
+              <span style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Payment Ref</span>
+              <strong id="transRef" style="font-size:11px;color:var(--muted);font-family:monospace;">-</strong>
+            </div>
+          </div>
+
+          <p class="success-sub" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:4px;">
+            ⚠️ <strong>CRITICAL:</strong> After making the transfer, please tap the button below to message us on WhatsApp with your proof of payment/receipt. We will verify and activate your access immediately.
+          </p>
+
+          <a id="transWaBtn" href="#" target="_blank" class="submit-btn" style="background:#1a8a4f;box-shadow:none;text-decoration:none;display:flex;justify-content:center;align-items:center;gap:8px;">
+            <span>I Have Made the Payment (WhatsApp)</span>
+            <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+          </a>
+        </div>
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="site-footer">
+    <p>Course designed by <strong>@0xvittorio</strong></p>
+    <p>© 2026 AI For UI/UX. All rights reserved.</p>
+  </footer>
+
+</div>
+
+<!-- ─── PAYSTACK MODAL ─── -->
+<div class="paystack-overlay" id="paystackModal">
+  <div class="paystack-box">
+    <div class="ps-header">
+      <div class="ps-logo">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+        paystack
+      </div>
+      <div class="ps-amount">₦30,556.85</div>
+    </div>
+    <div class="ps-body">
+      <div class="ps-info">
+        Pay to: <strong>AI For UI/UX Cohort 2</strong><br>
+        Customer: <span id="paystackEmail">student@example.com</span>
+      </div>
+      <div class="ps-sim-title">💳 Payment Simulator</div>
+      <button class="ps-btn ps-success" onclick="simulateSuccess()">✔️ Simulate Success</button>
+      <button class="ps-btn ps-fail" onclick="simulateFailure()">❌ Simulate Failure</button>
+      <div class="ps-cancel" onclick="closeModal()">Cancel</div>
+    </div>
+    <div class="ps-footer">
+      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+      Secured by Paystack
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="toast" id="toast">
+  <span id="toastIcon">💡</span>
+  <span id="toastText">Notification</span>
+</div>
+
+<script>
+  const ENROLLMENT_OPEN = true;
+  let payName = '', payEmail = '';
+
+  /* ── INIT ── */
+  document.addEventListener('DOMContentLoaded', () => {
+
+    /* Scroll reveal observer */
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('vis');
+        else e.target.classList.remove('vis');
+      });
+    }, { threshold: 0.05 });
+    document.querySelectorAll('.sr, .student-card').forEach(el => obs.observe(el));
+
+    /* Restore theme */
+    if (localStorage.getItem('uiux_theme') === 'dark') {
+      document.body.classList.add('dark-theme');
+      document.getElementById('themeToggleBtn').textContent = '☀️ Light';
+    }
+
+    /* Enrollment switch */
+    const badge   = document.getElementById('cohortBadge');
+    const title   = document.getElementById('heroTitle');
+    const sub     = document.getElementById('heroSub');
+    const st2     = document.getElementById('statusCohort2');
+    const prLabel = document.getElementById('statusPriceLabel');
+    const prVal   = document.getElementById('statusPriceVal');
+    const wl      = document.getElementById('waitlistCard');
+    const co      = document.getElementById('checkoutCard');
+    const cta     = document.getElementById('navCta');
+    const heroCta = document.getElementById('heroCtaLabel');
+
+    if (ENROLLMENT_OPEN) {
+      badge.innerHTML = '<span class="badge-dot"></span>Cohort 2 — Enrollment Open';
+      badge.classList.add('open');
+      title.innerHTML = 'The Next<br><span class="red">Cohort</span><br>Is Open.';
+      sub.textContent = 'Cohort 2 registration is now open! Secure your seat below for instant access to the course portal.';
+      st2.textContent = 'Open for Enrollment';
+      st2.classList.add('red');
+      prLabel.textContent = 'Price (Cohort 2)';
+      prVal.textContent = '₦30,000 (+ fees)';
+      wl.style.display = 'none';
+      co.style.display = 'block';
+      cta.textContent = 'Register Now';
+      heroCta.textContent = 'Register Your Seat';
+    } else {
+      badge.innerHTML = '<span class="badge-dot"></span>Cohort 1 — Enrollment Closed';
+      badge.classList.remove('open');
+      title.innerHTML = 'The Next<br><span class="red">Cohort</span><br>Is Coming.';
+      sub.textContent = 'Cohort 1 is officially full and in session. Join the waitlist to be first to know when Cohort 2 opens.';
+      wl.style.display = 'block';
+      co.style.display = 'none';
+      cta.textContent = 'Join Waitlist';
+      heroCta.textContent = 'Join Waitlist';
+    }
+  });
+
+  /* ── ON PAGE LOAD: handle Paystack callback redirect ── */
+  (function handlePaymentCallback() {
+    const params = new URLSearchParams(window.location.search);
+    const status  = params.get('payment');
+    const ref     = params.get('ref');
+    const session = params.get('session');
+
+    if (!status) return; // normal page load
+
+    // Clean URL without reloading
+    history.replaceState({}, '', window.location.pathname);
+
+    if (status === 'success' && session) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(session));
+        localStorage.setItem('uiux_session', JSON.stringify({ name: parsed.name }));
+      } catch (_) {}
+
+      // Show success card, hide checkout
+      const co = document.getElementById('checkoutCard');
+      const sc = document.getElementById('successCard');
+      if (co) co.style.display = 'none';
+      if (sc) sc.style.display = 'block';
+
+      // Scroll to the success card
+      setTimeout(() => {
+        const sc2 = document.getElementById('successCard');
+        if (sc2) sc2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+
+      toast('Payment verified! Welcome to Cohort 2 🎉', '✅');
+    } else if (status === 'failed') {
+      const reason = params.get('reason') || 'unknown';
+      toast(`Payment could not be verified (${reason}). Please try again.`, '❌');
+      // Scroll to checkout
+      setTimeout(() => {
+        const co2 = document.getElementById('checkoutCard');
+        if (co2) co2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 400);
+    }
+  })();
+
+  /* ── CAROUSEL ── */
+  /* ── PAYMENT METHOD PICKER ── */
+  const methodConfig = {
+    card: {
+      hint: '💳 Enter your card details securely on the next screen. Visa, Mastercard & Verve accepted.',
+      fee:  '₦556.85',
+      total: '₦30,556.85',
+      label: 'Pay ₦30,556.85 via Card'
+    },
+    transfer: {
+      hint: '🏦 A dedicated account number will be generated for you. Transfer the exact amount — confirmed instantly.',
+      fee:  '₦0.00',
+      total: '₦30,000.00',
+      label: 'Pay ₦30,000.00 via Bank Transfer'
+    },
+    ussd: {
+      hint: '📱 Dial your bank\'s USSD code (e.g. *737# for GTBank, *901# for Access) on the next screen to complete payment.',
+      fee:  '₦0.00',
+      total: '₦30,000.00',
+      label: 'Pay ₦30,000.00 via USSD'
+    }
+  };
+
+  function selectMethod(btn) {
+    document.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const method = btn.dataset.method;
+    const cfg = methodConfig[method];
+    document.getElementById('methodHint').textContent = cfg.hint;
+    document.getElementById('feeRow').querySelector('strong').textContent = cfg.fee;
+    document.getElementById('totalLabel').textContent = cfg.total;
+    document.getElementById('payBtnLabel').textContent = cfg.label;
+  }
+
+  /* ── CAROUSEL ── */
+  function scrollCarousel(dir) {
+
+    const deck = document.getElementById('showcaseDeck');
+    const card = deck.querySelector('.student-card');
+    if (!card) return;
+    deck.scrollBy({ left: dir * (card.offsetWidth + 18), behavior: 'smooth' });
+  }
+
+  /* ── THEME ── */
+  function toggleTheme() {
+    const dark = document.body.classList.toggle('dark-theme');
+    localStorage.setItem('uiux_theme', dark ? 'dark' : 'light');
+    document.getElementById('themeToggleBtn').textContent = dark ? '☀️ Light' : '🌙 Dark';
+  }
+
+  /* ── TOAST ── */
+  function toast(msg, icon = '💡') {
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastText').textContent = msg;
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* ── WAITLIST ── */
+  function handleWaitlist(e) {
+    e.preventDefault();
+    const name = document.getElementById('waitlistName').value.trim();
+    if (name) {
+      toast(`Thank you ${name}! You've joined the waitlist.`, '🎉');
+      document.getElementById('waitlistForm').reset();
+    }
+  }
+
+  /* ── CHECKOUT ── */
+  /* ── CHECKOUT: Real Paystack Integration ── */
+  async function handleCheckout(e) {
+    e.preventDefault();
+    const name   = document.getElementById('checkoutName').value.trim();
+    const email  = document.getElementById('checkoutEmail').value.trim();
+    const active = document.querySelector('.pay-method-btn.active');
+    const method = active ? active.dataset.method : 'card';
+
+    if (!name || !email) { toast('Please fill in all fields.', '⚠️'); return; }
+
+    // Disable button and show loading state
+    const btn   = document.getElementById('payBtn');
+    const label = document.getElementById('payBtnLabel');
+    const orig  = label.textContent;
+    btn.disabled   = true;
+    label.textContent = 'Initializing…';
+
+    if (method === 'transfer') {
+      try {
+        const res = await fetch('/api/payment/init-transfer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Could not initialize bank transfer.');
+        }
+
+        // Show transfer details card, hide checkout
+        document.getElementById('transBank').textContent = data.account.bank;
+        document.getElementById('transAccName').textContent = data.account.name;
+        document.getElementById('transAccNum').textContent = data.account.number;
+        document.getElementById('transRef').textContent = data.reference;
+        document.getElementById('transWaBtn').href = data.whatsappUrl;
+
+        document.getElementById('checkoutCard').style.display = 'none';
+        document.getElementById('transferCard').style.display = 'block';
+        document.getElementById('transferCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      } catch (err) {
+        console.error('[TRANSFER_INIT]', err);
+        toast(err.message || 'Bank transfer init failed.', '❌');
+        btn.disabled      = false;
+        label.textContent = orig;
+        return;
+      }
+    }
+
+    try {
+      const res  = await fetch('/api/payment/init', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ name, email, method })
+      });
+      const data = await res.json();
+
+      if (data.setupRequired) {
+        // Paystack keys not set — fall back to simulated flow for local dev
+        toast('Paystack not configured — using demo mode', '💡');
+        localStorage.setItem('uiux_session', JSON.stringify({ name }));
+        document.getElementById('checkoutCard').style.display = 'none';
+        document.getElementById('successCard').style.display  = 'block';
+        document.getElementById('successCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (!res.ok || !data.authorization_url) {
+        throw new Error(data.error || 'Could not initialize payment.');
+      }
+
+      // Redirect to real Paystack checkout page
+      toast('Redirecting to Paystack…', '🔗');
+      setTimeout(() => { window.location.href = data.authorization_url; }, 600);
+
+    } catch (err) {
+      console.error('[CHECKOUT]', err);
+      toast(err.message || 'Payment init failed. Please try again.', '❌');
+      btn.disabled      = false;
+      label.textContent = orig;
+    }
+  }
+
+  function copyAccNumber() {
+    const num = document.getElementById('transAccNum').textContent;
+    navigator.clipboard.writeText(num).then(() => {
+      toast('Account number copied!', '📋');
+    }).catch(err => {
+      const el = document.createElement('textarea');
+      el.value = num;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      toast('Account number copied!', '📋');
+    });
+  }
+
+  function redirectToPortal() {
+    window.location.href = 'portal.html';
+  }
+</script>
+
+</body>
+</html>

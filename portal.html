@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI For UI/UX Designers — Course Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"><style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f5f7; --bg2: #ffffff; --card: #ffffff; --card2: #f5f5f7;
+    --ink: #1d1d1f; --muted: #86868b; --subtle: #e8e8ed;
+    --accent: #ff3b30; --green: #34c759; --radius: 14px;
+    --shadow: 0 4px 18px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+  }
+  
+  body.dark-theme {
+    --bg: #000000; --bg2: #1c1c1e; --card: #1c1c1e; --card2: #121212;
+    --ink: #f5f5f7; --muted: #86868b; --subtle: #3a3a3c;
+    --accent: #ff453a; --green: #30d158;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: "Poppins", sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; transition: background-color 0.3s, color 0.3s; }
+
+  .capture-block { position: fixed; inset: 0; z-index: 99998; background: #000; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+  .capture-block.show { display: flex; }
+  .capture-block p { color: #fff; font-size: 18px; font-weight: 700; text-align: center; }
+  .capture-block span { color: var(--accent); font-size: 13px; }
+
+  #lockScreen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 999; padding: 24px; }
+  .lock-box { width: 100%; max-width: 420px; background: var(--card); border-radius: 24px; border: 1px solid var(--subtle); padding: 40px 32px; display: flex; flex-direction: column; gap: 20px; box-shadow: var(--shadow); animation: fadeUp .5s cubic-bezier(.22,1,.36,1); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .lock-icon { width: 56px; height: 56px; background: var(--accent); border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+  .lock-icon svg { width: 26px; height: 26px; fill: #fff; }
+  .lock-title { font-size: 26px; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; color: var(--ink); }
+  .field-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
+  .lock-input { width: 100%; padding: 15px 18px; background: var(--bg2); border: 1px solid var(--subtle); border-radius: 12px; font-family: "Poppins", sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); outline: none; transition: border-color .2s, background-color .2s; }
+  .lock-input:focus { border-color: var(--ink); background: var(--card); }
+  .lock-input.error { border-color: var(--accent); animation: shake .3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .lock-btn { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 16px; font-family: "Poppins", sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; transition: background .2s, transform .15s; }
+  .lock-btn:hover { background: #e02b20; }
+  .lock-btn:active { transform: scale(.97); }
+  .lock-error { font-size: 12px; color: var(--accent); font-weight: 700; display: none; text-align: center; }
+  .lock-error.show { display: block; }
+  .lock-note { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.6; }
+  .lock-note a { color: var(--accent); text-decoration: none; font-weight: 700; }
+
+  .welcome-back { display: flex; flex-direction: column; gap: 16px; }
+  .wb-avatar { width: 64px; height: 64px; background: var(--ink); color: var(--bg); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .wb-title { font-size: 22px; font-weight: 900; color: var(--ink); }
+  .wb-sub { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .wb-btn { width: 100%; background: var(--accent); color: #fff; border: none; border-radius: 12px; padding: 16px; font-family: "Poppins", sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; transition: background .2s; }
+  .wb-btn:hover { background: #e02b20; }
+  .wb-switch { width: 100%; background: transparent; border: 1px solid var(--subtle); border-radius: 12px; padding: 13px; font-family: "Poppins", sans-serif; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: border-color .2s, color .2s; }
+  .wb-switch:hover { border-color: var(--ink); color: var(--ink); }
+
+  #courseApp { display: none; }
+
+  .topbar { position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--subtle); padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  body.dark-theme .topbar { background: rgba(28,28,30,0.85); }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; }
+  .brand-dot { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; }
+  .brand-name { font-size: 14px; font-weight: 900; letter-spacing: -.01em; color: var(--ink); }
+  .brand-tag { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  
+  .theme-toggle-btn { background: var(--card); border: 1px solid var(--subtle); border-radius: 8px; padding: 6px 12px; font-family: "Poppins", sans-serif; font-size: 11px; font-weight: 700; color: var(--ink); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .theme-toggle-btn:hover { background: var(--bg); border-color: var(--muted); }
+
+  .progress-pill { background: var(--card); border: 1px solid var(--subtle); border-radius: 100px; padding: 6px 14px; font-size: 11px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .progress-pill .p-count { color: var(--accent); }
+  .student-name-tag { background: var(--ink); border-radius: 100px; padding: 6px 14px; font-size: 11px; font-weight: 700; color: var(--bg); }
+  .logout-btn { background: transparent; border: 1px solid var(--subtle); border-radius: 8px; padding: 6px 12px; color: var(--muted); font-family: "Poppins", sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; transition: border-color .2s, color .2s; }
+  .logout-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .course-hero { padding: 48px 24px 32px; max-width: 900px; margin: 0 auto; }
+  .hero-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .hero-label .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: blink 1.6s infinite; }
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:.2} }
+  .hero-title { font-size: clamp(28px, 5vw, 42px); font-weight: 900; line-height: 1.05; letter-spacing: -.03em; margin-bottom: 8px; color: var(--ink); }
+  .hero-title .red { color: var(--accent); }
+  .hero-sub { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 500px; }
+
+  .progress-section { max-width: 900px; margin: 0 auto; padding: 0 24px 32px; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .progress-pct { font-size: 13px; font-weight: 800; color: var(--accent); }
+  .progress-track { height: 6px; background: var(--subtle); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 6px; background: var(--accent); border-radius: 100px; transition: width .6s cubic-bezier(.22,1,.36,1); }
+
+  .course-layout { max-width: 900px; margin: 0 auto; padding: 0 24px 80px; display: grid; grid-template-columns: 1fr 300px; gap: 24px; }
+  .course-layout.theater-mode { grid-template-columns: 1fr; }
+  @media (max-width: 700px) { .course-layout { grid-template-columns: 1fr; } .student-name-tag { display: none; } }
+
+  .player-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--subtle); box-shadow: var(--shadow); overflow: hidden; }
+  .video-container { position: relative; }
+  .player-wrap { position: relative; padding-bottom: 56.25%; background: #000; }
+  .player-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
+  .player-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: #0a0a0a; }
+  .placeholder-icon { font-size: 48px; opacity: .3; }
+  .placeholder-text { font-size: 13px; color: #888; font-weight: 500; }
+
+  /* Buffering Loader Overlay */
+  .player-loader-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; font-size: 13px; font-weight: 700; z-index: 15; }
+  .loader-spinner { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .watermark { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: flex; align-items: center; justify-content: center; animation: wmove 18s linear infinite; }
+  .watermark-text { font-family: "Poppins", sans-serif; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.1); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; transform: rotate(-25deg); }
+  .watermark-2 { position: absolute; inset: 0; pointer-events: none; z-index: 10; display: flex; align-items: flex-end; justify-content: flex-end; padding: 16px; }
+  .watermark-2-text { font-family: "Poppins", sans-serif; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.15); white-space: nowrap; }
+  @keyframes wmove { 0%{align-items:center;justify-content:center} 25%{align-items:flex-start;justify-content:flex-end} 50%{align-items:flex-end;justify-content:flex-start} 75%{align-items:flex-start;justify-content:flex-start} 100%{align-items:center;justify-content:center} }
+
+  /* Player controls bar */
+  .player-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 14px 22px; background: var(--card); border-bottom: 1px solid var(--subtle); font-size: 12px; font-weight: 700; }
+  .control-group { display: flex; align-items: center; gap: 8px; }
+  .control-label { color: var(--muted); }
+  .control-select { background: var(--bg); border: 1px solid var(--subtle); border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ink); outline: none; cursor: pointer; transition: border-color .15s; }
+  .control-select:focus { border-color: var(--muted); }
+  .control-btn { background: var(--bg); border: 1px solid var(--subtle); border-radius: 8px; padding: 6px 12px; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: transform 0.1s, border-color .15s, background-color .15s; }
+  .control-btn:hover { background: var(--bg2); border-color: var(--muted); }
+  .control-btn:active { transform: scale(0.96); }
+  .control-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+  /* Fullscreen styles */
+  #videoContainer:fullscreen { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: #000; }
+  #videoContainer:fullscreen .player-wrap { width: 100%; height: 100%; padding-bottom: 0; }
+  #videoContainer:-webkit-full-screen { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: #000; }
+  #videoContainer:-webkit-full-screen .player-wrap { width: 100%; height: 100%; padding-bottom: 0; }
+
+  .player-info { padding: 20px 22px; }
+  .player-lesson-num { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .player-lesson-title { font-size: 18px; font-weight: 900; letter-spacing: -.01em; margin-bottom: 6px; color: var(--ink); }
+  .player-lesson-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .player-actions { padding: 0 22px 22px; display: flex; gap: 10px; }
+  
+  .mark-btn { flex: 1; border: 1px solid var(--subtle); border-radius: 10px; padding: 13px; font-family: "Poppins", sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, transform .15s, border-color .2s, color .2s; display: flex; align-items: center; justify-content: center; gap: 7px; background: var(--bg); color: var(--muted); }
+  .mark-btn.complete { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .mark-btn svg { width: 15px; height: 15px; fill: currentColor; }
+  .mark-btn:active { transform: scale(.96); }
+  
+  .next-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 13px 20px; font-family: "Poppins", sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; transition: background .2s, opacity .2s, transform .15s; white-space: nowrap; }
+  .next-btn:hover:not(:disabled) { background: #e02b20; }
+  .next-btn:active:not(:disabled) { transform: scale(0.97); }
+  .next-btn:disabled { background: var(--muted); opacity: 0.4; cursor: not-allowed; color: #fff; }
+
+  /* TABS CONTAINER */
+  .tabs-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--subtle); box-shadow: var(--shadow); overflow: hidden; margin-top: 20px; display: flex; flex-direction: column; }
+  .tabs-header { display: flex; background: var(--bg); border-bottom: 1px solid var(--subtle); overflow-x: auto; }
+  .tab-btn { flex: 1; text-align: center; border: none; border-right: 1px solid var(--subtle); background: transparent; padding: 14px; font-family: "Poppins", sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; transition: background 0.15s, color 0.15s; outline: none; }
+  .tab-btn:last-child { border-right: none; }
+  .tab-btn:hover { color: var(--ink); background: rgba(0,0,0,0.02); }
+  .tab-btn.active { background: var(--card); color: var(--ink); font-weight: 900; }
+  .tab-content { display: none; padding: 22px; min-height: 180px; }
+  .tab-content.active { display: block; }
+
+  /* Overview Tab */
+  .overview-takeaways h4 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink); margin-bottom: 10px; }
+  .overview-takeaways ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .overview-takeaways li { font-size: 13px; line-height: 1.5; color: var(--muted); position: relative; padding-left: 20px; }
+  .overview-takeaways li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+  /* Resources Tab */
+  .resources-list { display: flex; flex-direction: column; gap: 10px; }
+  .resource-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border: 1px solid var(--subtle); border-radius: 10px; padding: 12px 16px; }
+  .resource-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .resource-type { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .resource-btn { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; transition: transform 0.1s, background-color 0.2s; }
+  .resource-btn:hover { background: #e02b20; }
+  .resource-btn:active { transform: scale(0.95); }
+
+  /* Notes Tab */
+  .notes-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .notes-status { font-size: 11px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+  .notes-status::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+  .notes-status.syncing::before { background: var(--accent); }
+  .notes-download-btn { background: var(--card); border: 1px solid var(--subtle); border-radius: 6px; padding: 6px 12px; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 5px; transition: background .15s; }
+  .notes-download-btn:hover { background: var(--bg); }
+  .notes-download-btn:active { transform: scale(0.96); }
+  .notes-textarea { width: 100%; height: 140px; border: 1px solid var(--subtle); border-radius: 10px; padding: 12px; font-family: inherit; font-size: 13px; line-height: 1.5; color: var(--ink); background: var(--card); outline: none; resize: vertical; transition: border-color .2s; }
+  .notes-textarea:focus { border-color: var(--accent); }
+
+  /* Discussion Tab */
+  .chat-box { display: flex; flex-direction: column; gap: 12px; }
+  .chat-feed { height: 180px; overflow-y: auto; border: 1px solid var(--subtle); border-radius: 10px; padding: 12px; background: var(--bg); display: flex; flex-direction: column; gap: 10px; }
+  .chat-msg { display: flex; gap: 10px; font-size: 12px; }
+  .chat-avatar { width: 28px; height: 28px; background: var(--ink); color: var(--bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 10px; flex-shrink: 0; }
+  .chat-avatar.instructor { background: var(--accent); color: #fff; }
+  .chat-msg-body { flex: 1; }
+  .chat-msg-header { display: flex; gap: 8px; align-items: center; margin-bottom: 2px; }
+  .chat-author { font-weight: 700; color: var(--ink); }
+  .chat-time { font-size: 9px; color: var(--muted); }
+  .chat-text { color: var(--muted); line-height: 1.4; }
+  .chat-input-bar { display: flex; gap: 8px; }
+  .chat-input { flex: 1; border: 1px solid var(--subtle); border-radius: 8px; padding: 8px 12px; font-family: inherit; font-size: 12px; color: var(--ink); background: var(--card); outline: none; transition: border-color .15s; }
+  .chat-input:focus { border-color: var(--accent); }
+  .chat-send { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; transition: background .15s; }
+  .chat-send:hover { background: #e02b20; }
+
+  /* Assignment Tab Styles */
+  .upload-dropzone { border: 2px dashed var(--subtle); border-radius: 12px; padding: 24px; text-align: center; background: var(--bg); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: border-color 0.2s, background-color 0.2s; }
+  .upload-dropzone:hover { border-color: var(--accent); background: rgba(0,0,0,0.01); }
+  .upload-dropzone.dragover { border-color: var(--green); background: rgba(52,199,89,0.05); }
+
+  /* Floating Chatbot Styles */
+  .chatbot-widget { position: fixed; bottom: 24px; right: 24px; z-index: 9999; font-family: "Poppins", sans-serif; }
+  .chatbot-trigger { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,0.15); transition: transform 0.1s, background-color .15s; position: relative; outline: none; }
+  .chatbot-trigger:hover { background: #e02b20; }
+  .chatbot-trigger:active { transform: scale(0.95); }
+  .chatbot-trigger-icon { font-size: 24px; }
+  .chatbot-trigger-badge { position: absolute; top: -2px; right: -2px; background: var(--ink); color: var(--bg); border: 1.5px solid var(--bg); border-radius: 10px; padding: 1px 5px; font-size: 9px; font-weight: 800; }
+  
+  .chatbot-window { display: none; width: 320px; height: 420px; background: var(--card); border: 1px solid var(--subtle); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); position: absolute; bottom: 70px; right: 0; flex-direction: column; overflow: hidden; animation: popUp 0.3s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes popUp { from { opacity: 0; transform: translateY(12px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .chatbot-window.show { display: flex; }
+  
+  .chatbot-header { background: var(--bg); border-bottom: 1px solid var(--subtle); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; color: var(--ink); }
+  .chatbot-close-btn { background: transparent; border: none; font-size: 20px; font-weight: 700; color: var(--muted); cursor: pointer; line-height: 1; }
+  .chatbot-close-btn:hover { color: var(--ink); }
+  
+  .chatbot-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: var(--card); }
+  .chatbot-msg { display: flex; flex-direction: column; max-width: 85%; }
+  .chatbot-msg.assistant { align-self: flex-start; }
+  .chatbot-msg.user { align-self: flex-end; }
+  
+  .chatbot-msg-bubble { padding: 10px 14px; border-radius: 12px; font-size: 11.5px; line-height: 1.4; font-weight: 600; border: 1px solid var(--subtle); }
+  .chatbot-msg.assistant .chatbot-msg-bubble { background: var(--bg); color: var(--ink); border-bottom-left-radius: 2px; }
+  .chatbot-msg.user .chatbot-msg-bubble { background: var(--accent); color: #fff; border: none; border-bottom-right-radius: 2px; }
+  
+  .chatbot-input-bar { display: flex; border-top: 1px solid var(--subtle); background: var(--bg); padding: 8px 12px; gap: 8px; align-items: center; }
+  .chatbot-input { flex: 1; border: 1px solid var(--subtle); border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11.5px; outline: none; background: var(--card); color: var(--ink); }
+  .chatbot-send-btn { background: var(--ink); color: var(--bg); border: none; border-radius: 8px; padding: 6px 12px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; transition: opacity .15s; }
+  .chatbot-send-btn:hover { opacity: 0.9; }
+
+  /* Toast notification */
+  .toast-alert { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--ink); color: var(--bg); padding: 10px 20px; border-radius: 8px; font-size: 12px; font-weight: 700; z-index: 10000; transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); pointer-events: none; box-shadow: var(--shadow); }
+  .toast-alert.show { transform: translateX(-50%) translateY(0); }
+
+  .lessons-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--subtle); box-shadow: var(--shadow); overflow: hidden; height: fit-content; position: sticky; top: 84px; }
+  .lessons-header { padding: 18px 20px 14px; border-bottom: 1px solid var(--subtle); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+  
+  .lesson-item { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--subtle); cursor: pointer; transition: background .15s, opacity .15s; position: relative; }
+  .lesson-item:last-child { border-bottom: none; }
+  .lesson-item:hover:not(.locked) { background: var(--bg); }
+  .lesson-item.active { background: #fff5f5; }
+  body.dark-theme .lesson-item.active { background: #3d1c1a; }
+  .lesson-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+  
+  /* Locked Lesson Styling */
+  .lesson-item.locked { opacity: 0.5; cursor: not-allowed; }
+  
+  .lesson-num { width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+  .lesson-num.done { background: var(--ink); color: var(--bg); }
+  .lesson-num.current { background: var(--accent); color: #fff; }
+  .lesson-num.pending { background: var(--bg); color: var(--muted); border: 1.5px solid var(--subtle); }
+  .lesson-num.locked { background: var(--bg); color: var(--muted); border: 1.5px dashed var(--subtle); font-size: 10px; }
+  
+  .lesson-meta { flex: 1; min-width: 0; }
+  .lesson-title-sm { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+  .lesson-item.active .lesson-title-sm { color: var(--accent); }
+  .lesson-duration { font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+
+  #completionScreen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 200; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+  #completionScreen.show { display: flex; }
+  .completion-box { max-width: 520px; width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .completion-badge { width: 80px; height: 80px; background: var(--accent); border-radius: 24px; display: flex; align-items: center; justify-content: center; animation: pop .4s cubic-bezier(.22,1,.36,1); }
+  @keyframes pop { from{transform:scale(0)} to{transform:scale(1)} }
+  .completion-badge svg { width: 40px; height: 40px; fill: #fff; }
+  .completion-title { font-size: 32px; font-weight: 900; letter-spacing: -.03em; color: var(--ink); }
+  .completion-sub { font-size: 14px; color: var(--muted); line-height: 1.6; }
+  .completion-btn { background: var(--ink); color: var(--bg); border: none; border-radius: 12px; padding: 16px 32px; font-family: "Poppins", sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; transition: opacity .15s; }
+  .completion-btn:hover { opacity: 0.9; }
+
+  .cert-preview-wrapper { width: 100%; border: 1px solid var(--subtle); border-radius: 16px; overflow: hidden; background: #ffffff; aspect-ratio: 1.414; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow); }
+  .cert-preview-wrapper svg { width: 100%; height: 100%; display: block; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #completionScreen, #completionScreen * { visibility: visible; }
+    #completionScreen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #fff; display: flex !important; align-items: center; justify-content: center; padding: 0; margin: 0; }
+    .completion-badge, .completion-title, .completion-sub, .completion-btn, .completion-actions-row { display: none !important; }
+    .completion-box { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    .cert-preview-wrapper { border: none !important; box-shadow: none !important; width: 100% !important; height: auto !important; aspect-ratio: 1.414 !important; max-width: 100% !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast-alert"></div>
+
+<div class="capture-block" id="captureBlock">
+  <p>🚫 Screen recording detected</p>
+  <span>This content is protected. Recording is not allowed.</span>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-box" id="loginBox">
+    <div class="lock-icon">
+      <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+    </div>
+    <div>
+      <div class="lock-title">Course Portal 🎓</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6">AI For UI/UX Designers · by @0xvittorio<br>Enter your details to access the course.</div>
+    </div>
+    <div>
+      <label class="field-label">Your Full Name</label>
+      <input type="text" class="lock-input" id="nameInput" placeholder="e.g. Oladeji Afolabi" />
+    </div>
+    <div>
+      <label class="field-label">Access Password</label>
+      <input type="password" class="lock-input" id="passInput" placeholder="Enter your password" onkeydown="if(event.key==='Enter')unlock()" />
+    </div>
+    <div class="lock-error" id="lockError">❌ Wrong password or name missing.</div>
+    <button class="lock-btn" onclick="unlock()">Enter Course →</button>
+    <div class="lock-note">Don't have access yet?<br><a href="index.html">Buy Course Online (₦30,000)</a> or <a href="https://wa.me/2348079261885?text=Hi%20Vittorio!%20I%20paid%20for%20the%20AI%20for%20UI%2FUX%20course%20and%20need%20my%20access%20password." target="_blank">Message @0xvittorio on WhatsApp</a></div>
+  </div>
+
+  <div class="lock-box welcome-back" id="welcomeBackBox" style="display:none">
+    <div class="wb-avatar">👋</div>
+    <div>
+      <div class="wb-title">Welcome back,<br><span id="wbName" style="color:var(--accent)">Student</span>!</div>
+      <div class="wb-sub" style="margin-top:8px">Your progress is saved. Pick up right where you left off.</div>
+    </div>
+    <button class="wb-btn" onclick="resumeCourse()">Continue Watching →</button>
+    <button class="wb-switch" onclick="switchAccount()">Not you? Switch account</button>
+  </div>
+</div>
+
+<!-- COURSE APP -->
+<div id="courseApp">
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="brand-name">AI For UI/UX</div>
+        <div class="brand-tag">by @0xvittorio</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <!-- Theme toggle -->
+      <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌙 Dark Mode</button>
+      <div class="student-name-tag" id="topNameTag">👤</div>
+      <div class="progress-pill"><span class="p-count" id="topProgress">0/6</span> done</div>
+      <button class="logout-btn" onclick="logout()">Exit</button>
+    </div>
+  </div>
+
+  <div class="course-hero">
+    <div class="hero-label"><span class="dot"></span>You're in · Welcome!</div>
+    <div class="hero-title">AI For <span class="red">UI/UX</span><br>Designers.</div>
+    <div class="hero-sub">Watch each lesson and mark it complete. Your progress saves automatically — resume anytime.</div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <div class="progress-label">Your Progress</div>
+      <div class="progress-pct" id="progressPct">0%</div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="course-layout" id="courseLayout">
+    <div>
+      <div class="player-card">
+        <div class="video-container" id="videoContainer">
+          <div class="player-wrap" id="playerWrap">
+            <div class="player-placeholder">
+              <div class="placeholder-icon">▶️</div>
+              <div class="placeholder-text">Select a lesson to start watching</div>
+            </div>
+          </div>
+          <div class="watermark" id="watermark1"><div class="watermark-text" id="wmText1">PROTECTED</div></div>
+          <div class="watermark-2"><div class="watermark-2-text" id="wmText2">@0xvittorio</div></div>
+        </div>
+        
+        <!-- Video Controls Bar -->
+        <div class="player-controls">
+          <div class="control-group">
+            <button class="control-btn" onclick="togglePlayFullscreen()" title="Fullscreen Video Player">
+              <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+              <span>Fullscreen</span>
+            </button>
+            <button class="control-btn" onclick="toggleTheaterMode()" title="Toggle Theater / Wide Layout Mode">
+              🎬 <span id="theaterBtnText">Theater Mode</span>
+            </button>
+          </div>
+          
+          <div class="control-group">
+            <span class="control-label">CC:</span>
+            <select class="control-select" id="captionSelect" onchange="changeCaption()">
+              <option value="off">Off</option>
+              <option value="en">English (CC)</option>
+            </select>
+            
+            <span class="control-label" style="margin-left: 8px;">Quality:</span>
+            <select class="control-select" id="resolutionSelect" onchange="changeResolution()">
+              <option value="1080">1080p (Auto)</option>
+              <option value="720">720p</option>
+              <option value="480">480p</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="player-info">
+          <div class="player-lesson-num" id="playerNum">— Select a lesson</div>
+          <div class="player-lesson-title" id="playerTitle">AI For UI/UX Designers</div>
+          <div class="player-lesson-desc" id="playerDesc">Click any lesson on the right to begin watching.</div>
+        </div>
+        <div class="player-actions">
+          <button class="mark-btn" id="markBtn" onclick="toggleComplete()">
+            <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <span id="markBtnText">Mark as Complete</span>
+          </button>
+          <button class="next-btn" id="nextBtn" onclick="nextLesson()" disabled>Next →</button>
+        </div>
+      </div>
+
+      <!-- Dedicated Assignment Card -->
+      <div class="player-card" style="margin-top: 20px; padding: 22px;">
+        <div class="assignment-container">
+          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+            <span style="font-size: 16px;">📝</span>
+            <h4 id="assignmentTitle" style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);">Required Lesson Assignment</h4>
+          </div>
+          <p id="assignmentDesc" style="font-size: 13.5px; line-height: 1.6; color: var(--muted); margin-bottom: 18px;">Select a lesson to load your assignment prompt.</p>
+          
+          <div class="upload-dropzone" id="uploadDropzone" onclick="triggerFileSelect()">
+            <span class="upload-icon" style="font-size: 28px;">📤</span>
+            <p style="font-size: 12.5px; font-weight: 700; margin-top: 6px; color: var(--ink);">Drag & drop file here or click to browse</p>
+            <span style="font-size: 10px; color: var(--muted); margin-top: 2px;">Supports PNG, JPG, SVG, JSON, PDF (Max 10MB)</span>
+            <input type="file" id="assignmentFileInput" style="display: none;" onchange="handleFileSelect()" />
+          </div>
+          
+          <div class="upload-status-row" id="uploadStatusRow" style="display: none; align-items: center; justify-content: space-between; margin-top: 14px; padding: 10px 14px; background: var(--bg); border: 1px solid var(--subtle); border-radius: 10px;">
+            <span id="uploadStatusText" style="font-size: 12px; font-weight: 700; color: var(--ink);">Selected: file.png</span>
+            <button class="control-btn" id="uploadSubmitBtn" onclick="submitAssignmentFile()" style="padding: 4px 10px;">Upload Work</button>
+          </div>
+
+          <div id="assignmentSubmissionLog" style="margin-top: 16px; font-size: 12px; display: none; align-items: center; gap: 8px; color: var(--green); font-weight: 700;">
+            <span>✅ Submitted:</span>
+            <span id="submittedFilename" style="text-decoration: underline; color: var(--ink);">my_file.png</span>
+            <span id="submittedTime" style="font-weight: 500; color: var(--muted);">at 10:15 AM</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Decks Section -->
+      <div class="tabs-card">
+        <div class="tabs-header">
+          <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+          <button class="tab-btn" onclick="switchTab('resources')">Resources</button>
+          <button class="tab-btn" onclick="switchTab('notes')">My Notes</button>
+          <button class="tab-btn" onclick="switchTab('discussion')">Discussion</button>
+        </div>
+        
+        <!-- Overview Content -->
+        <div class="tab-content active" id="tab-overview">
+          <div class="overview-takeaways">
+            <h4>What you'll learn in this lesson</h4>
+            <ul id="learningPoints">
+              <li>Select a lesson from the list to view its learning points.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Resources Content -->
+        <div class="tab-content" id="tab-resources">
+          <div class="resources-list" id="resourcesList">
+            <div style="font-size: 13px; color: var(--muted);">No resources available. Select a lesson first.</div>
+          </div>
+        </div>
+
+        <!-- Notes Content -->
+        <div class="tab-content" id="tab-notes">
+          <div class="notes-header">
+            <div class="notes-status" id="notesStatus">Auto-saved to server</div>
+            <button class="notes-download-btn" onclick="downloadNotes()">📝 Export (.md)</button>
+          </div>
+          <textarea class="notes-textarea" id="notesTextarea" oninput="saveNotes()" placeholder="Add notes, ideas, prompts, and insights for this lesson here... they will be saved automatically!"></textarea>
+        </div>
+
+        <!-- Discussion Content -->
+        <div class="tab-content" id="tab-discussion">
+          <div class="chat-box">
+            <div class="chat-feed" id="chatFeed">
+              <!-- Comments will render here -->
+            </div>
+            <div class="chat-input-bar">
+              <input type="text" class="chat-input" id="chatInput" onkeydown="if(event.key==='Enter')submitComment()" placeholder="Post a comment or question about this module..." />
+              <button class="chat-send" onclick="submitComment()">Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div>
+      <div class="lessons-card">
+        <div class="lessons-header">Course Lessons</div>
+        <div id="lessonList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating AI Chatbot Widget -->
+<div class="chatbot-widget" id="chatbotWidget">
+  <button class="chatbot-trigger" onclick="toggleChatbot()" title="Ask AI Design Assistant">
+    <span class="chatbot-trigger-icon">💬</span>
+    <span class="chatbot-trigger-badge">AI</span>
+  </button>
+  
+  <div class="chatbot-window" id="chatbotWindow">
+    <div class="chatbot-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:18px;">🤖</span>
+        <div>
+          <div style="font-weight:800; font-size:13px; line-height:1.2; color:var(--ink);">AI Assistant</div>
+          <div style="font-size:9px; color:var(--green); font-weight:700;">Online · Course Helper</div>
+        </div>
+      </div>
+      <button class="chatbot-close-btn" onclick="toggleChatbot()">×</button>
+    </div>
+    
+    <div class="chatbot-messages" id="chatbotMessages">
+      <div class="chatbot-msg assistant">
+        <div class="chatbot-msg-bubble">
+          Hi! I'm your AI Design Assistant. Ask me anything about our UI/UX lessons, Figma plugin exports, Midjourney prompt structures, or how to submit your assignments!
+        </div>
+      </div>
+    </div>
+    
+    <div class="chatbot-input-bar">
+      <input type="text" class="chatbot-input" id="chatbotInput" onkeydown="if(event.key==='Enter')sendChatbotMessage()" placeholder="Ask a question..." />
+      <button class="chatbot-send-btn" onclick="sendChatbotMessage()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPLETION MODAL -->
+<div id="completionScreen">
+  <div class="completion-box">
+    <div class="completion-badge"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+    <div class="completion-title">Course Complete! 🎉</div>
+    <div class="completion-sub" style="margin-bottom: 12px;">You've finished the AI For UI/UX Designers crash course. Your student badge is ready.</div>
+    
+    <!-- Certificate Vector Container -->
+    <div class="cert-preview-wrapper" id="certContainer">
+      <!-- SVG loaded here -->
+    </div>
+    
+    <div class="completion-actions-row" style="display: flex; gap: 10px; width: 100%; margin-top: 10px;">
+      <button class="completion-btn" onclick="downloadBadge()" style="flex: 1; margin-top:0;">Download Badge (SVG)</button>
+      <button class="completion-btn" onclick="window.print()" style="flex: 1; margin-top:0; background: #fff; color: var(--ink); border: 1.5px solid var(--ink);">Print Certificate</button>
+    </div>
+    <button class="completion-btn" onclick="document.getElementById('completionScreen').classList.remove('show')" style="background: transparent; color: var(--muted); font-size: 12px; margin-top: 10px; border:none; padding: 4px;">Return to Course</button>
+  </div>
+</div>
+
+<script>
+  const PASSWORD = 'vittorio2024';
+  
+  // Mapping local screen recordings to course lessons and assignments
+  const lessons = [
+    { 
+      title: 'Introduction to AI in Design',     
+      desc: 'Overview of AI tools for UI/UX designers and how to integrate them into your workflow.', 
+      duration: '12 mins', 
+      videoFile: 'Screen Recording 2026-05-31 at 08.39.15.mov',
+      assignment: 'Task: Set up your AI design workspace. Take a screenshot of your initial workflow configuration dashboard and upload the file.',
+      learningPoints: [
+        'Understand the shifting roles of designers in the AI age.',
+        'Explore the landscape of layout, copywriting, and asset creation tools.',
+        'Set up a workspace framework that balances AI output with designer control.'
+      ],
+      resources: [
+        { name: 'AI UI/UX Tools Directory', type: 'PDF Reference', url: '#' },
+        { name: 'Course Prompt Cheat Sheet', type: 'Notion Document', url: '#' }
+      ],
+      mockComments: [
+        { author: 'Jane Cooper', avatar: 'JC', text: 'This introduction completely shifts my perspective on AI tools. Super clear structure!', time: '2 hours ago' },
+        { author: 'Cody Fisher', avatar: 'CF', text: 'Does Galileo AI support vector export directly, or is it just images?', time: '1 hour ago' }
+      ]
+    },
+    { 
+      title: 'Generating Low-Fi Wireframes',      
+      desc: 'Prompt AI to generate low-fidelity wireframes and user flows in minutes.',               
+      duration: '18 mins', 
+      videoFile: 'Screen Recording 2026-06-01 at 08.11.26.mov',
+      assignment: 'Task: Craft a structural wireframe prompt for a mobile app dashboard. Generate the SVG/HTML layout using an LLM, save it, and upload the file.',
+      learningPoints: [
+        'Craft structure-focused prompts containing section hierarchy rules.',
+        'Use ChatGPT or Claude to output layouts formatted as wireframe code.',
+        'Speed up interactive prototyping phases by 80%.'
+      ],
+      resources: [
+        { name: 'Low-Fidelity Prompt Cheat Sheet', type: 'Markdown Document', url: '#' },
+        { name: 'Wireframing UI Kit', type: 'Figma File Link', url: '#' }
+      ],
+      mockComments: [
+        { author: 'Esther Howard', avatar: 'EH', text: 'The structural prompts worked perfectly. I generated a full user dashboard outline in seconds.', time: '3 hours ago' }
+      ]
+    },
+    { 
+      title: 'High-Fidelity UI with AI',          
+      desc: 'Turn wireframes into polished, production-ready high-fidelity interfaces.',               
+      duration: '24 mins', 
+      videoFile: 'Screen Recording 2026-06-06 at 08.06.47.mov',
+      assignment: 'Task: Generate a high-fidelity landing page mockup in Midjourney. Isolate at least two UI components, upscale them, and upload your final PNG mockup.',
+      learningPoints: [
+        'Utilize Midjourney and DALL-E 3 for rapid high-fidelity UI visual inspiration.',
+        'Formulate stylistic style tags (glassmorphism, minimal bento, dark space).',
+        'Isolate UI elements and remove asset backgrounds using browser AI algorithms.'
+      ],
+      resources: [
+        { name: 'Hi-Fi Prompt Styling Library', type: 'Figma Community Pack', url: '#' },
+        { name: 'Asset Upscaling Tools Directory', type: 'Handout Sheet', url: '#' }
+      ],
+      mockComments: [
+        { author: 'Ronald Richards', avatar: 'RR', text: 'Midjourney v6 is absolutely incredible for asset generation. The lighting detail is unmatched.', time: '1 day ago' }
+      ]
+    },
+    { 
+      title: 'Designing Websites & Apps with AI', 
+      desc: 'Design full websites, landing pages and mobile screens using AI.',                        
+      duration: '31 mins', 
+      videoFile: 'Screen Recording 2026-05-31 at 09.35.28.mov',
+      assignment: 'Task: Deploy a fully responsive landing page using v0 or Relume. Take a screenshot of your visual layout and upload the file.',
+      learningPoints: [
+        'Deploy custom bento-grid layouts using specialized landing page engines.',
+        'Implement prompt-driven UI structures inside browser builders.',
+        'Generate design copywriting and localize site copies instantly.'
+      ],
+      resources: [
+        { name: 'Responsive Layout Prompt Sheets', type: 'PDF Resource', url: '#' },
+        { name: 'Component Templates Directory', type: 'Figma Template', url: '#' }
+      ],
+      mockComments: [
+        { author: 'Albert Flores', avatar: 'AF', text: 'V0.dev is a total game changer for generating components with clean Tailwind CSS code.', time: '1 day ago' }
+      ]
+    },
+    { 
+      title: 'Exporting to Figma',                
+      desc: 'Convert AI-generated designs into fully editable Figma files.',                           
+      duration: '15 mins', 
+      videoFile: 'Screen Recording 2026-05-31 at 08.39.15.mov',
+      assignment: 'Task: Import your generated code mockup into Figma, configure Auto Layout on all parent nodes, and upload a screenshot of your layered Figma Layers Panel.',
+      learningPoints: [
+        'Convert code-generated components into editable layers inside Figma.',
+        'Vector-trace flat AI renders into clean component nodes.',
+        'Organize design files using Auto Layout properties.'
+      ],
+      resources: [
+        { name: 'Figma HTML Import Plugins List', type: 'Handout Sheet', url: '#' },
+        { name: 'Vector Tracing Settings Cheat Sheet', type: 'PDF Reference', url: '#' }
+      ],
+      mockComments: [
+        { author: 'Savannah Nguyen', avatar: 'SN', text: 'The HTML sync plugin keeps text fully editable, which is a lifesaver.', time: '2 days ago' }
+      ]
+    },
+    { 
+      title: 'Building a Design System with AI',  
+      desc: 'Create consistent design systems, components and layouts faster with AI.',                 
+      duration: '22 mins', 
+      videoFile: 'Screen Recording 2026-06-01 at 08.11.26.mov',
+      assignment: 'Task: Create a set of 12 semantic tokens (spacing, fonts, colors) formatted as a JSON file and upload the JSON document.',
+      learningPoints: [
+        'Automate the production of semantic spacing and sizing tokens.',
+        'Write accessibility documentation and element labels.',
+        'Verify design system token sets using script checkers.'
+      ],
+      resources: [
+        { name: 'Design Tokens Setup Config', type: 'JSON File', url: '#' },
+        { name: 'Accessibility Standards Checklist', type: 'PDF Sheet', url: '#' }
+      ],
+      mockComments: [
+        { author: 'Kristin Watson', avatar: 'KW', text: 'Synthesizing spacing tokens using Claude has streamlined our team workflow.', time: '3 days ago' }
+      ]
+    }
+  ];
+
+  let currentLesson = null;
+  let studentName = '';
+  let completed = [];
+  let selectedFile = null;
+  let submittedAssignments = {};
+
+  window.addEventListener('load', () => {
+    // Load theme
+    const savedTheme = localStorage.getItem('uiux_theme') || 'light';
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-theme');
+      updateThemeButtonUI(true);
+    } else {
+      updateThemeButtonUI(false);
+    }
+
+    const saved = localStorage.getItem('uiux_session');
+    if (saved) {
+      const session = JSON.parse(saved);
+      studentName = session.name;
+      document.getElementById('wbName').textContent = session.name;
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('welcomeBackBox').style.display = 'flex';
+    }
+
+    setupDragAndDrop();
+  });
+
+  // Drag and drop assignment configuration
+  function setupDragAndDrop() {
+    const dropzone = document.getElementById('uploadDropzone');
+    if (!dropzone) return;
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+      }, false);
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      if (files && files.length > 0) {
+        document.getElementById('assignmentFileInput').files = files;
+        handleFileSelect();
+      }
+    }, false);
+  }
+
+  // Theme Toggler
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle('dark-theme');
+    localStorage.setItem('uiux_theme', isDark ? 'dark' : 'light');
+    updateThemeButtonUI(isDark);
+    showToast("Theme changed to " + (isDark ? "Dark Mode" : "Light Mode"));
+  }
+
+  function updateThemeButtonUI(isDark) {
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) {
+      btn.innerHTML = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+  }
+
+  async function fetchAssignments() {
+    try {
+      const res = await fetch(`/api/assignments/all?user=${encodeURIComponent(studentName)}`);
+      const data = await res.json();
+      submittedAssignments = data.assignments || {};
+    } catch (err) {
+      console.error('Error fetching assignments list:', err);
+      submittedAssignments = {};
+    }
+  }
+
+  async function resumeCourse() {
+    const saved = JSON.parse(localStorage.getItem('uiux_session'));
+    studentName = saved.name;
+    try {
+      const progRes = await fetch(`/api/progress?user=${encodeURIComponent(studentName)}`);
+      const progData = await progRes.json();
+      completed = progData.completed || [];
+    } catch (err) {
+      console.error('Error fetching progress:', err);
+      completed = [];
+    }
+    enterCourse();
+  }
+
+  async function unlock() {
+    const pass = document.getElementById('passInput').value.trim();
+    const name = document.getElementById('nameInput').value.trim();
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, password: pass })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        studentName = data.name;
+        localStorage.setItem('uiux_session', JSON.stringify({ name: studentName }));
+        
+        // Load initial progress
+        const progRes = await fetch(`/api/progress?user=${encodeURIComponent(studentName)}`);
+        const progData = await progRes.json();
+        completed = progData.completed || [];
+        
+        enterCourse();
+      } else {
+        throw new Error(data.error || 'Access denied');
+      }
+    } catch (err) {
+      const input = document.getElementById('passInput');
+      input.classList.add('error');
+      const errEl = document.getElementById('lockError');
+      errEl.textContent = "❌ " + err.message;
+      errEl.classList.add('show');
+      setTimeout(() => input.classList.remove('error'), 400);
+    }
+  }
+
+  async function enterCourse() {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('courseApp').style.display = 'block';
+    document.getElementById('topNameTag').textContent = '👤 ' + studentName;
+    document.getElementById('wmText1').textContent = studentName.toUpperCase() + ' · PROTECTED';
+    document.getElementById('wmText2').textContent = studentName + ' · @0xvittorio';
+    
+    // Fetch all submitted assignments to compute locks
+    await fetchAssignments();
+    
+    buildLessons();
+    updateProgress();
+    
+    // Auto-select first lesson
+    loadLesson(0);
+  }
+
+  function switchAccount() {
+    localStorage.removeItem('uiux_session');
+    document.getElementById('welcomeBackBox').style.display = 'none';
+    document.getElementById('loginBox').style.display = 'flex';
+  }
+
+  function logout() {
+    localStorage.removeItem('uiux_session');
+    window.location.href = 'index.html';
+  }
+
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'PrintScreen') { e.preventDefault(); showCaptureBlock(); }
+    if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','i'].includes(e.key)) || (e.ctrlKey && ['u','U'].includes(e.key))) e.preventDefault();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) showCaptureBlock(); else hideCaptureBlock();
+  });
+  function showCaptureBlock() { document.getElementById('captureBlock').classList.add('show'); setTimeout(hideCaptureBlock, 3000); }
+  function hideCaptureBlock() { document.getElementById('captureBlock').classList.remove('show'); }
+
+  function buildLessons() {
+    const list = document.getElementById('lessonList');
+    list.innerHTML = '';
+    lessons.forEach((lesson, i) => {
+      const done = completed.includes(i);
+      // Lesson i is locked if i > 0 and Lesson i-1 has not been submitted
+      const isLocked = i > 0 && !submittedAssignments[i - 1];
+      
+      const div = document.createElement('div');
+      div.className = 'lesson-item' + (done ? ' done' : '') + (isLocked ? ' locked' : '');
+      div.id = 'lesson_' + i;
+      
+      if (isLocked) {
+        div.onclick = () => showToast(`🔒 Submit Lesson ${i}'s assignment to unlock Lesson ${i+1}!`);
+      } else {
+        div.onclick = () => loadLesson(i);
+      }
+      
+      let numClass = 'pending';
+      let numContent = i + 1;
+      if (isLocked) {
+        numClass = 'locked';
+        numContent = '🔒';
+      } else if (done) {
+        numClass = 'done';
+        numContent = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+      } else if (i === currentLesson) {
+        numClass = 'current';
+      }
+      
+      div.innerHTML = `
+        <div class="lesson-num ${numClass}">
+          ${numContent}
+        </div>
+        <div class="lesson-meta">
+          <div class="lesson-title-sm">Lesson ${i+1}: ${lesson.title}</div>
+          <div class="lesson-duration">${lesson.duration}</div>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+
+  function loadLesson(index) {
+    // Prevent loading if the lesson is locked
+    const isLocked = index > 0 && !submittedAssignments[index - 1];
+    if (isLocked) {
+      showToast("🔒 Please submit the assignment for the current lesson to unlock the next one.");
+      return;
+    }
+
+    currentLesson = index;
+    const lesson = lessons[index];
+    const done = completed.includes(index);
+    
+    // Load video frame
+    loadVideoIframe(index);
+
+    document.getElementById('playerNum').textContent = `Lesson ${index+1} of ${lessons.length}`;
+    document.getElementById('playerTitle').textContent = lesson.title;
+    document.getElementById('playerDesc').textContent = lesson.desc;
+    
+    const markBtn = document.getElementById('markBtn');
+    const markBtnText = document.getElementById('markBtnText');
+    if (done) {
+      markBtn.className = 'mark-btn complete';
+      markBtnText.textContent = 'Completed ✓';
+    } else {
+      markBtn.className = 'mark-btn';
+      markBtnText.textContent = 'Mark as Complete';
+    }
+    
+    // Determine if next button is enabled (Next is enabled only if assignment is submitted)
+    const currentSubmitted = submittedAssignments[index] !== undefined;
+    document.getElementById('nextBtn').disabled = (index >= lessons.length - 1) || !currentSubmitted;
+    
+    document.querySelectorAll('.lesson-item').forEach((el, i) => {
+      const itemDone = completed.includes(i);
+      const itemLocked = i > 0 && !submittedAssignments[i - 1];
+      
+      el.classList.toggle('active', i === index);
+      el.classList.toggle('locked', itemLocked);
+      
+      const num = el.querySelector('.lesson-num');
+      if (itemLocked) {
+        num.className = 'lesson-num locked';
+        num.textContent = '🔒';
+      } else if (i === index) {
+        num.className = 'lesson-num current';
+        num.textContent = i+1;
+      } else if (itemDone) {
+        num.className = 'lesson-num done';
+        num.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+      } else {
+        num.className = 'lesson-num pending';
+        num.textContent = i+1;
+      }
+    });
+
+    // Fetch and populate tab contents
+    populateOverviewTab(lesson);
+    populateResourcesTab(lesson);
+    loadNotes(index);
+    loadComments(index);
+    
+    // Load assignment info
+    loadAssignment(index);
+  }
+
+  function loadVideoIframe(lessonIndex) {
+    const wrap = document.getElementById('playerWrap');
+    const lesson = lessons[lessonIndex];
+    
+    if (lesson.videoFile) {
+      // Use native HTML5 video player for local mov files
+      wrap.innerHTML = `
+        <video id="mainVideoPlayer" controls style="position: absolute; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain;">
+          <source src="${encodeURIComponent(lesson.videoFile)}">
+          Your browser does not support the video tag.
+        </video>
+      `;
+    } else {
+      wrap.innerHTML = `<div class="player-placeholder"><div class="placeholder-icon">🎬</div><div class="placeholder-text">Video coming soon!</div></div>`;
+    }
+  }
+
+  // Toast alert system
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2000);
+  }
+
+  // Custom Fullscreen Option
+  function togglePlayFullscreen() {
+    const container = document.getElementById('videoContainer');
+    if (!document.fullscreenElement) {
+      container.requestFullscreen().catch(err => {
+        showToast("Fullscreen failed: " + err.message);
+      });
+    } else {
+      document.exitFullscreen();
+    }
+  }
+
+  // Resolution selection buffer simulation
+  function changeResolution() {
+    const res = document.getElementById('resolutionSelect').value;
+    const wrap = document.getElementById('playerWrap');
+    
+    const loader = document.createElement('div');
+    loader.className = 'player-loader-overlay';
+    loader.innerHTML = '<div class="loader-spinner"></div><div>Buffering in ' + res + 'p...</div>';
+    wrap.appendChild(loader);
+    
+    setTimeout(() => {
+      loader.remove();
+      if (currentLesson !== null) {
+        loadVideoIframe(currentLesson);
+      }
+      showToast("Resolution changed to " + res + "p");
+    }, 1000);
+  }
+
+  // Caption switcher toast alert
+  function changeCaption() {
+    const cc = document.getElementById('captionSelect').value;
+    showToast("Captions: " + (cc === 'en' ? 'English (CC)' : 'Off'));
+  }
+
+  // Theater layout switcher
+  function toggleTheaterMode() {
+    const layout = document.getElementById('courseLayout');
+    const text = document.getElementById('theaterBtnText');
+    const isTheater = layout.classList.toggle('theater-mode');
+    
+    text.textContent = isTheater ? "Default Mode" : "Theater Mode";
+    showToast(isTheater ? "Theater mode activated" : "Layout returned to default");
+  }
+
+  // Tab switcher
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('onclick').includes(tabId));
+    });
+    document.querySelectorAll('.tab-content').forEach(content => {
+      content.classList.toggle('active', content.id === `tab-${tabId}`);
+    });
+  }
+
+  function populateOverviewTab(lesson) {
+    const list = document.getElementById('learningPoints');
+    list.innerHTML = '';
+    lesson.learningPoints.forEach(pt => {
+      const li = document.createElement('li');
+      li.textContent = pt;
+      list.appendChild(li);
+    });
+  }
+
+  function populateResourcesTab(lesson) {
+    const list = document.getElementById('resourcesList');
+    list.innerHTML = '';
+    if (lesson.resources && lesson.resources.length > 0) {
+      lesson.resources.forEach(res => {
+        const div = document.createElement('div');
+        div.className = 'resource-item';
+        div.innerHTML = `
+          <div>
+            <div class="resource-name">${res.name}</div>
+            <div class="resource-type">${res.type}</div>
+          </div>
+          <a href="${res.url}" class="resource-btn">Get Resource</a>
+        `;
+        list.appendChild(div);
+      });
+    } else {
+      list.innerHTML = '<div style="font-size: 13px; color: var(--muted);">No resources available.</div>';
+    }
+  }
+
+  // Notes logic (Syncs to server)
+  async function loadNotes(index) {
+    const textarea = document.getElementById('notesTextarea');
+    textarea.value = 'Loading notes...';
+    try {
+      const res = await fetch(`/api/notes?user=${encodeURIComponent(studentName)}&lesson=${index}`);
+      const data = await res.json();
+      if (currentLesson === index) {
+        textarea.value = data.text || '';
+      }
+    } catch (err) {
+      console.error('Error loading notes:', err);
+      textarea.value = '';
+    }
+  }
+
+  let saveTimeout = null;
+  function saveNotes() {
+    if (currentLesson === null) return;
+    const lessonIndex = currentLesson;
+    const text = document.getElementById('notesTextarea').value;
+    
+    const status = document.getElementById('notesStatus');
+    status.textContent = "Saving...";
+    status.classList.add('syncing');
+
+    if (saveTimeout) clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(async () => {
+      try {
+        await fetch('/api/notes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user: studentName, lesson: lessonIndex, text })
+        });
+        if (currentLesson === lessonIndex) {
+          status.textContent = "Auto-saved to server";
+          status.classList.remove('syncing');
+        }
+      } catch (err) {
+        console.error('Error saving notes:', err);
+        status.textContent = "Error saving";
+      }
+    }, 500);
+  }
+
+  function downloadNotes() {
+    if (currentLesson === null) return;
+    const lesson = lessons[currentLesson];
+    const text = document.getElementById('notesTextarea').value;
+    if (!text.trim()) {
+      showToast("Write some notes first!");
+      return;
+    }
+    const filename = `Lesson_${currentLesson+1}_Notes.md`;
+    const header = `# Notes: Lesson ${currentLesson+1} - ${lesson.title}\nStudent: ${studentName}\n\n`;
+    const blob = new Blob([header + text], { type: 'text/markdown;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+  }
+
+  // Comments/Forum logic (Syncs globally to server)
+  async function loadComments(index) {
+    const feed = document.getElementById('chatFeed');
+    feed.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px;">Loading comments...</div>';
+    try {
+      const res = await fetch(`/api/comments?lesson=${index}`);
+      const data = await res.json();
+      if (currentLesson === index) {
+        feed.innerHTML = '';
+        data.comments.forEach(comm => {
+          appendCommentHTML(comm.author, comm.avatar, comm.text, comm.time);
+        });
+        feed.scrollTop = feed.scrollHeight;
+      }
+    } catch (err) {
+      console.error('Error loading comments:', err);
+      feed.innerHTML = '<div style="font-size:12px;color:var(--accent);padding:8px;">Error loading discussion board.</div>';
+    }
+  }
+
+  function appendCommentHTML(author, avatar, text, time) {
+    const feed = document.getElementById('chatFeed');
+    const div = document.createElement('div');
+    div.className = 'chat-msg';
+    div.innerHTML = `
+      <div class="chat-avatar ${author.includes('(Instructor)') ? 'instructor' : ''}">${avatar}</div>
+      <div class="chat-msg-body">
+        <div class="chat-msg-header">
+          <span class="chat-author">${author}</span>
+          <span class="chat-time">${time}</span>
+        </div>
+        <div class="chat-text">${text}</div>
+      </div>
+    `;
+    feed.appendChild(div);
+  }
+
+  async function submitComment() {
+    if (currentLesson === null) return;
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const avatar = studentName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    input.value = '';
+    
+    try {
+      const res = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lesson: currentLesson,
+          author: studentName,
+          avatar,
+          text,
+          time: timestamp
+        })
+      });
+      const data = await res.json();
+      if (data.success && currentLesson !== null) {
+        loadComments(currentLesson);
+      }
+    } catch (err) {
+      console.error('Error submitting comment:', err);
+      showToast("Error posting comment.");
+    }
+  }
+
+  // Assignment logic
+  async function loadAssignment(index) {
+    const lesson = lessons[index];
+    document.getElementById('assignmentDesc').textContent = lesson.assignment || 'No assignment prompt loaded.';
+    
+    // Reset file selector and status panel
+    document.getElementById('assignmentFileInput').value = '';
+    document.getElementById('uploadStatusRow').style.display = 'none';
+    
+    const log = document.getElementById('assignmentSubmissionLog');
+    log.style.display = 'none';
+    
+    try {
+      const res = await fetch(`/api/assignment?user=${encodeURIComponent(studentName)}&lesson=${index}`);
+      const data = await res.json();
+      if (data.assignment && currentLesson === index) {
+        document.getElementById('submittedFilename').textContent = data.assignment.filename;
+        document.getElementById('submittedTime').textContent = `at ${data.assignment.uploadedAt}`;
+        log.style.display = 'flex';
+      }
+    } catch (err) {
+      console.error('Error checking assignment status: ', err);
+    }
+  }
+
+  function triggerFileSelect() {
+    document.getElementById('assignmentFileInput').click();
+  }
+
+  function handleFileSelect() {
+    const input = document.getElementById('assignmentFileInput');
+    if (input.files && input.files.length > 0) {
+      selectedFile = input.files[0];
+      document.getElementById('uploadStatusText').textContent = `Selected: ${selectedFile.name} (${Math.round(selectedFile.size/1024)} KB)`;
+      document.getElementById('uploadStatusRow').style.display = 'flex';
+    }
+  }
+
+  function submitAssignmentFile() {
+    if (!selectedFile || currentLesson === null) return;
+    
+    const submitBtn = document.getElementById('uploadSubmitBtn');
+    submitBtn.textContent = 'Uploading...';
+    submitBtn.disabled = true;
+    
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      const base64Data = e.target.result.split(',')[1];
+      
+      try {
+        const res = await fetch('/api/assignment/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user: studentName,
+            lesson: currentLesson,
+            filename: selectedFile.name,
+            fileData: base64Data
+          })
+        });
+        const data = await res.json();
+        if (data.success && currentLesson !== null) {
+          showToast('Assignment uploaded successfully!');
+          selectedFile = null;
+          
+          // Re-fetch assignments to update lock status
+          await fetchAssignments();
+          buildLessons();
+          
+          // Reload assignment info card
+          loadAssignment(currentLesson);
+          
+          // Re-enable/disable Next button in player
+          const currentSubmitted = submittedAssignments[currentLesson] !== undefined;
+          document.getElementById('nextBtn').disabled = (currentLesson >= lessons.length - 1) || !currentSubmitted;
+        } else {
+          throw new Error(data.error || 'Upload error');
+        }
+      } catch (err) {
+        console.error('Error uploading assignment: ', err);
+        showToast('Error uploading assignment: ' + err.message);
+        submitBtn.textContent = 'Upload Work';
+        submitBtn.disabled = false;
+      }
+    };
+    reader.readAsDataURL(selectedFile);
+  }
+
+  // Floating AI Chatbot togglers
+  function toggleChatbot() {
+    const win = document.getElementById('chatbotWindow');
+    win.classList.toggle('show');
+    
+    if (win.classList.contains('show')) {
+      document.getElementById('chatbotInput').focus();
+    }
+  }
+
+  async function sendChatbotMessage() {
+    const input = document.getElementById('chatbotInput');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    appendChatbotMessageHTML(text, 'user');
+    input.value = '';
+    
+    const messages = document.getElementById('chatbotMessages');
+    messages.scrollTop = messages.scrollHeight;
+    
+    // Show typing visual indicator
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'chatbot-msg assistant';
+    typingDiv.id = 'chatbotTypingIndicator';
+    typingDiv.innerHTML = `<div class="chatbot-msg-bubble" style="color:var(--muted)">Thinking...</div>`;
+    messages.appendChild(typingDiv);
+    messages.scrollTop = messages.scrollHeight;
+    
+    try {
+      const res = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, user: studentName })
+      });
+      const data = await res.json();
+      
+      // Remove typing indicator
+      const indicator = document.getElementById('chatbotTypingIndicator');
+      if (indicator) indicator.remove();
+      
+      appendChatbotMessageHTML(data.reply, 'assistant');
+      messages.scrollTop = messages.scrollHeight;
+    } catch (err) {
+      console.error('Error in chatbot communication: ', err);
+      const indicator = document.getElementById('chatbotTypingIndicator');
+      if (indicator) indicator.remove();
+      
+      appendChatbotMessageHTML('Sorry, I encountered an issue connecting to the AI helper. Please try again.', 'assistant');
+      messages.scrollTop = messages.scrollHeight;
+    }
+  }
+
+  function appendChatbotMessageHTML(text, sender) {
+    const messages = document.getElementById('chatbotMessages');
+    const div = document.createElement('div');
+    div.className = `chatbot-msg ${sender}`;
+    div.innerHTML = `<div class="chatbot-msg-bubble">${text}</div>`;
+    messages.appendChild(div);
+  }
+
+  // Course Completion & Progress
+  async function toggleComplete() {
+    if (currentLesson === null) return;
+    if (completed.includes(currentLesson)) completed = completed.filter(i => i !== currentLesson);
+    else completed.push(currentLesson);
+    
+    buildLessons(); 
+    loadLesson(currentLesson); 
+    updateProgress();
+
+    try {
+      await fetch('/api/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: studentName, completed })
+      });
+    } catch (err) {
+      console.error('Error saving progress:', err);
+    }
+    
+    if (completed.length === lessons.length) {
+      setTimeout(showCompletionScreen, 800);
+    }
+  }
+
+  function showCompletionScreen() {
+    document.getElementById('completionScreen').classList.add('show');
+    renderBadgeSVG();
+  }
+
+  function getBadgeID() {
+    let hash = 0;
+    const str = studentName + 'vittorio2026';
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return 'CERT-' + Math.abs(hash).toString(16).toUpperCase().slice(0, 8);
+  }
+
+  function renderBadgeSVG() {
+    const container = document.getElementById('certContainer');
+    const badgeId = getBadgeID();
+    const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    
+    container.innerHTML = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 565" width="100%" height="100%">
+  <!-- Background -->
+  <rect width="800" height="565" fill="#ffffff" />
+  <rect x="15" y="15" width="770" height="535" fill="none" stroke="#1d1d1f" stroke-width="3" />
+  <rect x="25" y="25" width="750" height="515" fill="none" stroke="#e8251a" stroke-width="1.5" />
+  
+  <!-- Bento grid decorative lines -->
+  <line x1="25" y1="120" x2="775" y2="120" stroke="#f5f5f7" stroke-width="1.5" />
+  <line x1="25" y1="440" x2="775" y2="440" stroke="#f5f5f7" stroke-width="1.5" />
+  <line x1="180" y1="440" x2="180" y2="540" stroke="#f5f5f7" stroke-width="1.5" />
+  <line x1="620" y1="440" x2="620" y2="540" stroke="#f5f5f7" stroke-width="1.5" />
+
+  <!-- Header Badge -->
+  <circle cx="400" cy="75" r="24" fill="#e8251a" />
+  <path d="M394,70 L400,64 L406,70 L406,80 L394,80 Z" fill="#ffffff" />
+
+  <!-- Certificate Heading -->
+  <text x="400" y="160" font-family="'Poppins', sans-serif" font-weight="900" font-size="24" fill="#1d1d1f" text-anchor="middle" letter-spacing="-0.03em">CERTIFICATE OF COMPLETION</text>
+  <text x="400" y="195" font-family="'Poppins', sans-serif" font-weight="500" font-size="12" fill="#6e6e73" text-anchor="middle" letter-spacing="0.08em">AI FOR UI/UX DESIGNERS CRASH COURSE</text>
+  
+  <!-- Presentation sentence -->
+  <text x="400" y="245" font-family="'Poppins', sans-serif" font-weight="400" font-size="13" fill="#6e6e73" text-anchor="middle">This course badge is proudly awarded to</text>
+  
+  <!-- Student Name -->
+  <text x="400" y="305" font-family="'Poppins', sans-serif" font-weight="900" font-size="36" fill="#e8251a" text-anchor="middle" letter-spacing="-0.02em">${studentName}</text>
+  
+  <!-- Description -->
+  <text x="400" y="360" font-family="'Poppins', sans-serif" font-weight="500" font-size="13" fill="#1d1d1f" text-anchor="middle">For successfully mastering generative UI/UX processes, wireframing scripts,</text>
+  <text x="400" y="385" font-family="'Poppins', sans-serif" font-weight="500" font-size="13" fill="#1d1d1f" text-anchor="middle">asset placement workflows, and automated Figma integrations.</text>
+
+  <!-- Instructor section -->
+  <g transform="translate(180, 480)">
+    <text font-family="'Poppins', sans-serif" font-weight="700" font-size="13" fill="#1d1d1f" text-anchor="middle">@0xvittorio</text>
+    <line x1="-50" y1="8" x2="50" y2="8" stroke="#1d1d1f" stroke-width="1.5" />
+    <text y="22" font-family="'Poppins', sans-serif" font-weight="600" font-size="8" fill="#6e6e73" text-anchor="middle" letter-spacing="0.08em">COURSE INSTRUCTOR</text>
+  </g>
+
+  <!-- Verification section -->
+  <g transform="translate(600, 480)">
+    <text font-family="'Poppins', sans-serif" font-weight="800" font-size="12" fill="#e8251a" text-anchor="middle">${badgeId}</text>
+    <line x1="-55" y1="8" x2="55" y2="8" stroke="#1d1d1f" stroke-width="1.5" />
+    <text y="22" font-family="'Poppins', sans-serif" font-weight="600" font-size="8" fill="#6e6e73" text-anchor="middle" letter-spacing="0.08em">VERIFIED ON ${dateStr.toUpperCase()}</text>
+  </g>
+
+  <!-- Small details footer -->
+  <text x="400" y="525" font-family="'Poppins', sans-serif" font-weight="500" font-size="8" fill="#d2d2d7" text-anchor="middle">CREDENTIAL VERIFICATION PORTAL · ISSUED BY @0XVITTORIO</text>
+</svg>
+    `;
+  }
+
+  function downloadBadge() {
+    const svg = document.getElementById('certContainer').innerHTML;
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Certificate_${studentName.replace(/\s/g,'_')}.svg`;
+    link.click();
+  }
+
+  function nextLesson() {
+    if (currentLesson !== null && currentLesson < lessons.length - 1) { loadLesson(currentLesson + 1); window.scrollTo({top:0,behavior:'smooth'}); }
+  }
+
+  function updateProgress() {
+    const pct = Math.round((completed.length / lessons.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('topProgress').textContent = completed.length + '/' + lessons.length;
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "ui-ux-ai-course-portal",
+  "version": "1.0.0",
+  "description": "Secure Local Course Portal with Express backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.4.2",
+    "express": "^4.19.2",
+    "nodemailer": "^9.0.1",
+    "paystack-api": "^2.0.6"
+  }
+}
